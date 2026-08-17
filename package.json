@@ -9,10 +9,21 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "@react-navigation/native": "^7.3.16",
+    "@react-navigation/stack": "^7.10.22",
+    "@react-three/fiber": "^9.7.0",
+    "axios": "^1.19.0",
     "expo": "~54.0.35",
+    "expo-gl": "^57.0.2",
     "expo-status-bar": "~3.0.9",
+    "expo-three": "^8.0.0",
     "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react-native": "0.81.5",
+    "react-native-gesture-handler": "^3.2.1",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "^5.9.0",
+    "react-native-screens": "^4.27.0"
   },
   "private": true
 }
