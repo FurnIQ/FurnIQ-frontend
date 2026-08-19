@@ -27,6 +27,18 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "edc5501c-af3c-446c-aa52-a7b0b464201b"
+      }
+    },
+    "owner": "furniq01",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/edc5501c-af3c-446c-aa52-a7b0b464201b"
+    }
   }
 }
