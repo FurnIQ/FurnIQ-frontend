@@ -5,15 +5,30 @@ import { scale } from "../../utils/responsive";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
 import LogoMark from "../../components/LogoMark";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from "react-native-reanimated";
+import { useEffect, useState } from "react";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Landing">;
 
 export default function LandingScreen({ navigation }: Props) {
+  const scaleValue = useSharedValue(2);
+  useEffect(() => {
+    scaleValue.value = withSpring(1);
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scaleValue.value }],
+  }));
+
   return (
     <View style={styles.container}>
-      <View style={styles.logoMark}>
+      <Animated.View style={[styles.logoMark, animatedStyle]}>
         <LogoMark />
-      </View>
+      </Animated.View>
       <View style={styles.blueprintBox}>
         <Svg
           width={scale(82)}
