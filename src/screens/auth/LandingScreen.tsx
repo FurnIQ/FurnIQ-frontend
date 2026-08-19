@@ -1,15 +1,62 @@
 import { StyleSheet, View, Text, Pressable } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Path, Rect } from "react-native-svg";
 import { COLORS, FONTS } from "../../theme";
 import { scale } from "../../utils/responsive";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
+import LogoMark from "../../components/LogoMark";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Landing">;
 
 export default function LandingScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
+      <View style={styles.logoMark}>
+        <LogoMark />
+      </View>
+      <View style={styles.blueprintBox}>
+        <Svg
+          width={scale(82)}
+          height={scale(74)}
+          viewBox="0 0 82 74"
+          fill="none"
+        >
+          <Rect
+            x="4.15308"
+            y="5.51245"
+            width="67.9698"
+            height="67.9698"
+            stroke="#D9D9D9"
+            strokeOpacity="0.3"
+            strokeWidth={scale(0.3)}
+          />
+          <Path
+            d="M38.1379 5.51245V73.4823"
+            stroke="#D9D9D9"
+            strokeOpacity="0.3"
+            strokeWidth={scale(0.15)}
+          />
+          <Path
+            d="M78.92 5.51245V73.4823M76.2012 5.51245H81.6388M81.6388 73.4823H76.2012"
+            stroke="#D9D9D9"
+            strokeOpacity="0.3"
+            strokeWidth={scale(0.15)}
+          />
+          <Path
+            d="M72.1228 39.4976H4.15299"
+            stroke="#D9D9D9"
+            strokeOpacity="0.3"
+            strokeWidth={scale(0.15)}
+            strokeDasharray="1.5 1.5"
+          />
+          <Path
+            d="M76.2011 3.47344V0.0749512H0.0749512V3.47344"
+            stroke="#D9D9D9"
+            strokeOpacity="0.3"
+            strokeWidth="0.15"
+          />
+        </Svg>
+      </View>
       <View style={styles.headerContainer}>
         <View style={styles.wordmark}>
           <Svg width={scale(33)} height={scale(47)} viewBox="0 0 33 47">
@@ -67,6 +114,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: scale(200),
     paddingBottom: scale(120),
+    position: "relative",
+  },
+  logoMark: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+  },
+  blueprintBox: {
+    position: "absolute",
+    left: scale(13),
+    top: scale(117),
   },
   headerContainer: {
     // flex: 1,
