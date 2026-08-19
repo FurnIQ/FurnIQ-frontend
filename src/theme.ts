@@ -39,7 +39,7 @@ export const COLORS = {
   text: {
     dark: {
       primary: "#FFFFFF",
-      secondary: "FFFFFFA6",
+      secondary: "#FFFFFFA6",
       muted: "#FFFFFF61",
       disabled: "#FFFFFF33",
     },
@@ -66,6 +66,61 @@ export const COLORS = {
     warning: "#C98A18",
     success: "#7A9E70",
   },
+  variants: {
+    FFF06: "#ffffff0f",
+  },
+} as const;
+
+// theme.ts — add alongside COLORS
+export const FONTS = {
+  inter: {
+    thin: "Inter_100Thin",
+    thinItalic: "Inter_100Thin_Italic",
+    extraLight: "Inter_200ExtraLight",
+    extraLightItalic: "Inter_200ExtraLight_Italic",
+    light: "Inter_300Light",
+    lightItalic: "Inter_300Light_Italic",
+    regular: "Inter_400Regular",
+    regularItalic: "Inter_400Regular_Italic",
+    medium: "Inter_500Medium",
+    mediumItalic: "Inter_500Medium_Italic",
+    semiBold: "Inter_600SemiBold",
+    semiBoldItalic: "Inter_600SemiBold_Italic",
+    bold: "Inter_700Bold",
+    boldItalic: "Inter_700Bold_Italic",
+    extraBold: "Inter_800ExtraBold",
+    extraBoldItalic: "Inter_800ExtraBold_Italic",
+    black: "Inter_900Black",
+    blackItalic: "Inter_900Black_Italic",
+  },
+  fraunces: {
+    thin: "Fraunces_100Thin",
+    thinItalic: "Fraunces_100Thin_Italic",
+    extraLight: "Fraunces_200ExtraLight",
+    extraLightItalic: "Fraunces_200ExtraLight_Italic",
+    light: "Fraunces_300Light",
+    lightItalic: "Fraunces_300Light_Italic",
+    regular: "Fraunces_400Regular",
+    regularItalic: "Fraunces_400Regular_Italic",
+    medium: "Fraunces_500Medium",
+    mediumItalic: "Fraunces_500Medium_Italic",
+    semiBold: "Fraunces_600SemiBold",
+    semiBoldItalic: "Fraunces_600SemiBold_Italic",
+    bold: "Fraunces_700Bold",
+    boldItalic: "Fraunces_700Bold_Italic",
+    extraBold: "Fraunces_800ExtraBold",
+    extraBoldItalic: "Fraunces_800ExtraBold_Italic",
+    black: "Fraunces_900Black",
+    blackItalic: "Fraunces_900Black_Italic",
+  },
+  poppins: {
+    light: "Poppins_300Light",
+    regular: "Poppins_400Regular",
+    medium: "Poppins_500Medium",
+    semiBold: "Poppins_600SemiBold",
+    bold: "Poppins_700Bold",
+  },
 } as const;
 
 export type ColorType = typeof COLORS;
+export type FontType = typeof FONTS;
