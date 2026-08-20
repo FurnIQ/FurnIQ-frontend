@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: scale(1),
     paddingVertical: scale(16),
     borderRadius: scale(5),
+    letterSpacing: 0.7,
   },
   errorText: {
     color: COLORS.status.error,

@@ -1,6 +1,14 @@
 // screens/auth/LoginScreen.tsx
 import { useState } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+} from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
 import UnderlineInput from "../../components/UnderlineInput";
@@ -39,77 +47,90 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Svg
-        width={scale(62)}
-        height={scale(35)}
-        viewBox="0 0 62 35"
-        fill="none"
-        style={styles.artisanTouch}
+    <KeyboardAvoidingView
+      style={{
+        flex: 1,
+        backgroundColor: COLORS.brand.surface.light[50],
+      }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Path
-          opacity="0.3"
-          d="M0 1.5H26.2748C29.0362 1.5 31.2748 3.73858 31.2748 6.5V17.1374M0 32.7748H26.2748C29.0362 32.7748 31.2748 30.5362 31.2748 27.7748V17.1374M31.2748 17.1374H54.5063"
-          stroke={COLORS.brand.primaryAccent[500]}
-          strokeWidth="3"
-        />
-        <Ellipse
-          cx="58.5659"
-          cy="17.1878"
-          rx="2.60623"
-          ry="2.60623"
-          fill={COLORS.brand.secondaryAccent[400]}
-        />
-      </Svg>
+        <Svg
+          width={scale(62)}
+          height={scale(35)}
+          viewBox="0 0 62 35"
+          fill="none"
+          style={styles.artisanTouch}
+        >
+          <Path
+            opacity="0.3"
+            d="M0 1.5H26.2748C29.0362 1.5 31.2748 3.73858 31.2748 6.5V17.1374M0 32.7748H26.2748C29.0362 32.7748 31.2748 30.5362 31.2748 27.7748V17.1374M31.2748 17.1374H54.5063"
+            stroke={COLORS.brand.primaryAccent[500]}
+            strokeWidth="3"
+          />
+          <Ellipse
+            cx="58.5659"
+            cy="17.1878"
+            rx="2.60623"
+            ry="2.60623"
+            fill={COLORS.brand.secondaryAccent[400]}
+          />
+        </Svg>
 
-      <View style={styles.headerContainer}>
-        <WordMark background="light" />
-        <View style={styles.mainHeaderContainer}>
-          <Text style={styles.heading}>Back{"\n"}to the bench.</Text>
-          <Text style={styles.subheading}>
-            Continue right where you left off.
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.formContainer}>
-        <UnderlineInput
-          label="EMAIL"
-          placeholder="e.g. awriteroffthehood@gmail.com"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-        />
-
-        <UnderlineInput
-          label="PASSWORD"
-          placeholder=""
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-        <View style={styles.btnContainer}>
-          <Pressable
-            style={styles.loginBtn}
-            onPress={handleLogin}
-            disabled={isLoading}
-          >
-            <Text style={styles.loginBtnText}>
-              {isLoading ? "Logging in..." : "Log in"}
+        <View style={styles.headerContainer}>
+          <WordMark background="light" />
+          <View style={styles.mainHeaderContainer}>
+            <Text style={styles.heading}>Back{"\n"}to the bench.</Text>
+            <Text style={styles.subheading}>
+              Continue right where you left off.
             </Text>
-          </Pressable>
-
-          <Pressable onPress={() => navigation.navigate("Register")}>
-            <Text style={styles.signupPrompt}>
-              New to the workshop?{" "}
-              <Text style={styles.signupLink}>Sign up</Text>
-            </Text>
-          </Pressable>
+          </View>
         </View>
-      </View>
-    </View>
+
+        <View style={styles.formContainer}>
+          <UnderlineInput
+            label="EMAIL"
+            placeholder="e.g. awriteroffthehood@gmail.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+          />
+
+          <UnderlineInput
+            label="PASSWORD"
+            placeholder=""
+            value={password}
+            onChangeText={setPassword}
+            fontFamily={FONTS.inter.regular}
+            secureTextEntry
+          />
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          <View style={styles.btnContainer}>
+            <Pressable
+              style={styles.loginBtn}
+              onPress={handleLogin}
+              disabled={isLoading}
+            >
+              <Text style={styles.loginBtnText}>
+                {isLoading ? "Logging in..." : "Log in"}
+              </Text>
+            </Pressable>
+
+            <Pressable onPress={() => navigation.navigate("Register")}>
+              <Text style={styles.signupPrompt}>
+                New to the workshop?{" "}
+                <Text style={styles.signupLink}>Sign up</Text>
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -118,11 +139,11 @@ const styles = StyleSheet.create({
     position: "relative",
     backgroundColor: COLORS.brand.surface.light[50],
     alignItems: "center",
-    flex: 1,
+    flexGrow: 1,
     gap: scale(40),
     paddingHorizontal: scale(28),
     paddingTop: scale(120),
-    paddingBottom: scale(20),
+    paddingBottom: scale(28),
   },
   artisanTouch: {
     position: "absolute",
@@ -185,6 +206,6 @@ const styles = StyleSheet.create({
   },
   signupLink: {
     fontFamily: FONTS.inter.semiBold,
-    color: COLORS.brand.primaryAccent[400],
+    color: COLORS.brand.primaryAccent[500],
   },
 });
