@@ -20,7 +20,11 @@ export default function AuthNavigator() {
         component={LandingScreen}
         options={{ headerShown: false }}
       />
-      <AuthStack.Screen name="Login" component={LoginScreen} />
+      <AuthStack.Screen
+        name="Login"
+        component={LoginScreen}
+        options={{ headerShown: false }}
+      />
       <AuthStack.Screen name="Register" component={RegisterScreen} />
     </AuthStack.Navigator>
   );

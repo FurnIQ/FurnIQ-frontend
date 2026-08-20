@@ -51,5 +51,6 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: scale(14),
     letterSpacing: 1,
+    textTransform: "uppercase",
   },
 });

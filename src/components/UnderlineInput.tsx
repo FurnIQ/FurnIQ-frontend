@@ -71,7 +71,7 @@ export default function UnderlineInput({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: scale(8) },
+  container: { width: "100%" },
   labelRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: scale(13),
-    fontFamily: FONTS.inter.regular,
+    fontFamily: FONTS.inter.light,
     letterSpacing: 1,
   },
   optionalTag: {
@@ -89,17 +89,20 @@ const styles = StyleSheet.create({
   },
   showToggle: {
     color: COLORS.brand.primaryAccent[500],
-    fontSize: scale(13),
-    fontFamily: FONTS.inter.semiBold,
+    fontSize: scale(12),
+    fontFamily: FONTS.inter.regular,
+    letterSpacing: 0.7,
   },
   input: {
-    fontSize: scale(16),
+    fontSize: scale(15),
     borderBottomWidth: scale(1),
-    paddingBottom: scale(8),
+    paddingVertical: scale(16),
+    borderRadius: scale(5),
   },
   errorText: {
     color: COLORS.status.error,
-    fontSize: scale(12),
+    fontSize: scale(10),
     fontFamily: FONTS.inter.regular,
+    letterSpacing: 0.5,
   },
 });
