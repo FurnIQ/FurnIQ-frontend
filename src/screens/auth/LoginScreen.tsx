@@ -13,10 +13,11 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
 import UnderlineInput from "../../components/UnderlineInput";
 import WordMark from "../../components/WordMark";
-import { login } from "../../services/mock/authService";
+import { login } from "../../services/authService";
 import { COLORS, FONTS } from "../../theme";
 import { scale } from "../../utils/responsive";
 import Svg, { Path, Ellipse } from "react-native-svg";
+import axios from "axios";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
@@ -40,7 +41,11 @@ export default function LoginScreen({ navigation }: Props) {
       // TODO: save response.token to AsyncStorage, update auth state
       console.log(response);
     } catch (err) {
-      setError("Login failed. Check your details and try again.");
+      if (axios.isAxiosError(err) && err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError("Login failed. Check your details and try again.");
+      }
     } finally {
       setIsLoading(false);
     }

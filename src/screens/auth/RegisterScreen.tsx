@@ -13,10 +13,11 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../../navigation/AuthNavigator";
 import UnderlineInput from "../../components/UnderlineInput";
 import WordMark from "../../components/WordMark";
-import { register } from "../../services/mock/authService";
+import { register } from "../../services/authService";
 import { COLORS, FONTS } from "../../theme";
 import { scale } from "../../utils/responsive";
 import Svg, { Path, Circle } from "react-native-svg";
+import axios from "axios";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
@@ -47,7 +48,11 @@ export default function RegisterScreen({ navigation }: Props) {
       // TODO: save response.token to AsyncStorage, update auth state
       console.log(response);
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      if (axios.isAxiosError(err) && err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError("Registration has failed. please try again later.");
+      }
     } finally {
       setIsLoading(false);
     }
