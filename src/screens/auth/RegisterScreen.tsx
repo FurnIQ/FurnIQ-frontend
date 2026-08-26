@@ -1,4 +1,3 @@
-// screens/auth/RegisterScreen.tsx
 import { useState } from "react";
 import {
   View,
@@ -18,6 +17,7 @@ import { COLORS, FONTS } from "../../theme";
 import { scale } from "../../utils/responsive";
 import Svg, { Path, Circle } from "react-native-svg";
 import axios from "axios";
+import { useAuth } from "../../store/authStore";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
@@ -28,6 +28,7 @@ export default function RegisterScreen({ navigation }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
 
   const handleRegister = async () => {
     if (!fullName || !email || !password) {
@@ -45,8 +46,7 @@ export default function RegisterScreen({ navigation }: Props) {
         fullName,
         businessName || undefined,
       );
-      // TODO: save response.token to AsyncStorage, update auth state
-      console.log(response);
+      await auth.login(response.token, response.user);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
         setError(err.response.data.message);

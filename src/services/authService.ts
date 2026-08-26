@@ -1,7 +1,7 @@
 import { AuthResponse } from "../types/user";
 import axios from "axios";
 
-const API_URL = "https://furnq-backend-clmr.onrender.com/api";
+const API_URL = "https://furniq-backend-clmr.onrender.com/api";
 export async function register(
   email: string,
   password: string,

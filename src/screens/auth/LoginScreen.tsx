@@ -18,6 +18,7 @@ import { COLORS, FONTS } from "../../theme";
 import { scale } from "../../utils/responsive";
 import Svg, { Path, Ellipse } from "react-native-svg";
 import axios from "axios";
+import { useAuth } from "../../store/authStore";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
@@ -26,6 +27,7 @@ export default function LoginScreen({ navigation }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -38,7 +40,7 @@ export default function LoginScreen({ navigation }: Props) {
 
     try {
       const response = await login(email, password);
-      // TODO: save response.token to AsyncStorage, update auth state
+      await auth.login(response.token, response.user);
       console.log(response);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {

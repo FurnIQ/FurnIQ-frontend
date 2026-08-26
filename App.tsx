@@ -1,4 +1,3 @@
-// App.tsx
 import { useFonts } from "expo-font";
 import {
   Inter_100Thin,
@@ -50,6 +49,7 @@ import {
 import { NavigationContainer } from "@react-navigation/native";
 import RootNavigator from "./src/navigation/RootNavigator";
 import SplashScreen from "./src/screens/SplashScreen";
+import { AuthProvider } from "./src/store/authStore";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -101,8 +101,10 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
-      <RootNavigator />
-    </NavigationContainer>
+    <AuthProvider>
+      <NavigationContainer>
+        <RootNavigator />
+      </NavigationContainer>
+    </AuthProvider>
   );
 }
