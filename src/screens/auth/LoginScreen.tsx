@@ -41,7 +41,7 @@ export default function LoginScreen({ navigation }: Props) {
     try {
       const response = await login(email, password);
       await auth.login(response.token, response.user);
-      console.log(response);
+      // console.log(response);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
         setError(err.response.data.message);
