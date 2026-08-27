@@ -3,7 +3,8 @@ export type Project = {
   name: string;
   clientName: string;
   status: "in_progress" | "quoted" | "confirmed";
-  furnitureTypes: string[]; // max 2, per the docs
+  furnitureType: string;
+  material: string;
   roomDimensions?: {
     length: number;
     width: number;
