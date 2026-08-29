@@ -1,4 +1,3 @@
-// screens/home/HomeScreen.tsx
 import React, { useEffect, useState, useCallback } from "react";
 import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
 import RulerDivider from "../../components/RulerDivider";
@@ -86,7 +85,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         </View>
         <WordMark background="light" />
       </View>
-      <RulerDivider />
+      <RulerDivider flipped={true} />
       <View style={styles.headerWrapper}>
         <Text style={styles.greeting}>
           {getGreeting()}, {getDisplayName(user)}.

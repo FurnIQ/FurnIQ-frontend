@@ -1,0 +1,51 @@
+import { Pressable, Text, ActivityIndicator, StyleSheet } from "react-native";
+import { scale } from "../utils/responsive";
+import { COLORS, FONTS } from "../theme";
+
+type PrimaryButtonProps = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+};
+
+export default function PrimaryButton({
+  label,
+  onPress,
+  disabled = false,
+  loading = false,
+}: PrimaryButtonProps) {
+  return (
+    <Pressable
+      style={[styles.button, disabled && styles.buttonDisabled]}
+      onPress={onPress}
+      disabled={disabled || loading}
+    >
+      {loading ? (
+        <ActivityIndicator />
+      ) : (
+        <Text style={styles.label}>{label}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: "100%",
+    alignItems: "center",
+    paddingVertical: scale(20),
+    backgroundColor: COLORS.brand.primaryAccent[900],
+    borderRadius: scale(8),
+  },
+  buttonDisabled: {
+    opacity: 30,
+    backgroundColor: COLORS.brand.primaryAccent[900],
+  },
+  label: {
+    fontSize: scale(16),
+    letterSpacing: 0.3,
+    color: COLORS.text.dark.primary,
+    fontFamily: FONTS.inter.semiBold,
+  },
+});
