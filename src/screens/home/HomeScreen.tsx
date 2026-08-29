@@ -12,6 +12,12 @@ import WordMark from "../../components/WordMark";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import { getErrorType } from "../../services/api";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { MainStackParamList } from "../../navigation/MainNavigator";
+
+type HomeScreenProps = {
+  navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
+};
 
 function getDisplayName(
   user: { fullName?: string; businessName?: string } | null,
@@ -32,7 +38,7 @@ function getGreeting() {
   return "Good evening";
 }
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +66,7 @@ export default function HomeScreen({ navigation }) {
   }, [loadProjects]);
 
   const handleStartProject = () => {
-    navigation.navigate("CreateJob");
+    navigation.navigate("NewProjectScreen");
   };
 
   const activeCount = projects.filter((p) => p.status === "in_progress").length;
