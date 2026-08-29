@@ -66,7 +66,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   }, [loadProjects]);
 
   const handleStartProject = () => {
-    navigation.navigate("NewProjectScreen");
+    navigation.navigate("NewProject");
   };
 
   const activeCount = projects.filter((p) => p.status === "in_progress").length;

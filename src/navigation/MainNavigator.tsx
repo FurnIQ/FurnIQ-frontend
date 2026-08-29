@@ -4,7 +4,15 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 export type MainStackParamList = {
   Home: undefined;
-  NewProjectScreen: undefined;
+  NewProject: undefined;
+  FurnitureType: { clientName: string; name: string };
+  Material: { clientName: string; name: string; furnitureType: string };
+  SpaceInput: {
+    clientName: string;
+    name: string;
+    furnitureType: string;
+    material: string;
+  };
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -18,7 +26,7 @@ export default function MainNavigator() {
         options={{ headerShown: false }}
       />
       <MainStack.Screen
-        name="NewProjectScreen"
+        name="NewProject"
         component={NewProjectScreen}
         options={{ headerShown: false }}
       />
