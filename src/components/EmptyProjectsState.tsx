@@ -40,13 +40,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: scale(8),
     overflow: "visible",
+    marginTop: scale(100),
+    transform: [{ rotate: "-3deg" }],
   },
   tag: {
     width: scale(50),
     height: scale(20),
     borderRadius: scale(2),
     position: "absolute",
-    top: scale(-2.59),
+    top: scale(-9),
+    left: scale(144.27),
+    backgroundColor: COLORS.brand.primaryAccent[400],
   },
   headline: {
     fontFamily: FONTS.fraunces.semiBoldItalic,
@@ -70,6 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: scale(12),
     alignItems: "center",
     backgroundColor: COLORS.brand.primaryAccent[900],
+    borderRadius: scale(8),
   },
   buttonText: {
     fontFamily: FONTS.inter.semiBold,

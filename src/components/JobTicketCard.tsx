@@ -19,8 +19,8 @@ type JobTicketCardProps = {
 export default function JobTicketCard({
   id,
   clientName,
-  name, // e.g. "Kitchen cabinet redesign."
-  category, // e.g. "Kitchen"
+  name, // "Kitchen cabinet redesign."
+  category, // "Kitchen"
   status,
   date,
 }: JobTicketCardProps) {
