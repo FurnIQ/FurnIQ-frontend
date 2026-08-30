@@ -13,6 +13,7 @@ import { COLORS, FONTS } from "../../theme";
 import { getErrorType } from "../../services/api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
+import Svg, { Path } from "react-native-svg";
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
@@ -45,6 +46,48 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">(
     "server",
   );
+
+  // useEffect(() => {
+  //   setProjects([
+  //     {
+  //       id: "001",
+  //       name: "Kitchen cabinet redesign.",
+  //       clientName: "Ajayi Residence",
+  //       status: "in_progress",
+  //       furnitureType: "Kitchen",
+  //       material: "Plywood",
+  //       createdAt: "2026-01-08T00:00:00.000Z",
+  //     },
+  //     {
+  //       id: "002",
+  //       name: "Fitted master wardrobe.",
+  //       clientName: "D. Malik",
+  //       status: "quoted",
+  //       furnitureType: "Wardrobe",
+  //       material: "Mdf",
+  //       createdAt: "2026-06-02T00:00:00.000Z",
+  //     },
+  //     {
+  //       id: "002",
+  //       name: "Fitted master wardrobe.",
+  //       clientName: "D. Malik",
+  //       status: "confirmed",
+  //       furnitureType: "Wardrobe",
+  //       material: "Mdf",
+  //       createdAt: "2026-06-02T00:00:00.000Z",
+  //     },
+  //     {
+  //       id: "002",
+  //       name: "Fitted master wardrobe.",
+  //       clientName: "D. Malik",
+  //       status: "confirmed",
+  //       furnitureType: "Wardrobe",
+  //       material: "Mdf",
+  //       createdAt: "2026-06-02T00:00:00.000Z",
+  //     },
+  //   ]);
+  //   setLoading(false);
+  // }, []);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -102,6 +145,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           <EmptyProjectsState onStartProject={handleStartProject} />
         ) : (
           <FlatList
+            style={styles.projectsContainer}
+            ItemSeparatorComponent={() => (
+              <View style={{ height: scale(16) }} />
+            )}
             data={projects}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
@@ -121,7 +168,17 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       <View style={styles.fabWrapper}>
         {projects.length > 0 && (
           <Pressable style={styles.fab} onPress={handleStartProject}>
-            <Text style={styles.fabIcon}>+</Text>
+            <Svg
+              width={scale(28)}
+              height={scale(28)}
+              viewBox="0 0 28 28"
+              fill="none"
+            >
+              <Path
+                d="M12 16H0V12H12V0H16V12H28V16H16V28H12V16Z"
+                fill={COLORS.brand.surface.light[200]}
+              />
+            </Svg>
           </Pressable>
         )}
       </View>
@@ -187,7 +244,7 @@ const styles = StyleSheet.create({
   projectsContainer: {
     width: "100%",
     flex: 1,
-    gap: scale(16),
+    // gap: scale(16),
   },
   fabWrapper: {
     width: "100%",
@@ -199,11 +256,14 @@ const styles = StyleSheet.create({
     borderRadius: scale(50),
     backgroundColor: COLORS.brand.primaryAccent[400],
     alignItems: "center",
-    padding: scale(18),
+    justifyContent: "center",
+    // padding: scale(18),
   },
-  fabIcon: {
-    color: COLORS.brand.surface.light[200],
-    width: scale(28),
-    height: scale(28),
-  },
+  // fabIcon: {
+  //   fontSize: scale(50),
+  //   color: COLORS.brand.surface.light[200],
+  //   textAlign: "justify",
+  //   // width: scale(28),
+  //   // height: scale(28),
+  // },
 });

@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(8),
   },
   buttonDisabled: {
-    opacity: 30,
+    opacity: 0.3,
     backgroundColor: COLORS.brand.primaryAccent[900],
   },
   label: {

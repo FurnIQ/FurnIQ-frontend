@@ -30,7 +30,7 @@ export default function JobTicketCard({
     <View style={styles.card}>
       <View style={styles.topWrapper}>
         <View style={styles.topRow}>
-          <Text style={styles.id}>{id}</Text>
+          <Text style={styles.id}>#{id}</Text>
           <View style={[styles.stamp, { borderColor: statusStyle.color }]}>
             <Text style={[styles.stampText, { color: statusStyle.color }]}>
               {statusStyle.label}
@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.neutrals[100],
     paddingHorizontal: scale(16),
     paddingVertical: scale(12),
+    gap: scale(8),
   },
   topWrapper: {
     width: "100%",
@@ -111,6 +112,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1.5,
     borderStyle: "dashed",
     borderColor: COLORS.neutrals[300],
+    marginHorizontal: scale(-16),
   },
   bottomRow: {
     flexDirection: "row",
