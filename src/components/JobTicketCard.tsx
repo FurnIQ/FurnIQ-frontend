@@ -16,6 +16,14 @@ type JobTicketCardProps = {
   status: "in_progress" | "confirmed" | "quoted";
   date: string;
 };
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function JobTicketCard({
   id,
   clientName,
@@ -46,7 +54,7 @@ export default function JobTicketCard({
 
       <View style={styles.bottomRow}>
         <Text style={styles.category}>{category}</Text>
-        <Text style={styles.date}>{date}</Text>
+        <Text style={styles.date}>{formatDate(date)}</Text>
       </View>
     </View>
   );
