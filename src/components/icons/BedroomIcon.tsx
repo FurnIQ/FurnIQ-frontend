@@ -6,7 +6,7 @@ type IconProps = {
   selected?: boolean;
 };
 
-export default function BedFrameIcon({ selected = false }: IconProps) {
+export default function BedroomIcon({ selected = false }: IconProps) {
   const strokeColor = selected ? COLORS.neutrals[100] : COLORS.neutrals[600];
   //   const dotColor = selected ? COLORS.neutrals[50] : COLORS.neutrals[300];
 

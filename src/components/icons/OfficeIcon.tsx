@@ -6,7 +6,7 @@ type IconProps = {
   selected?: boolean;
 };
 
-export default function ShoeRackIcon({ selected = false }: IconProps) {
+export default function OfficeIcon({ selected = false }: IconProps) {
   const strokeColor = selected ? COLORS.neutrals[100] : COLORS.neutrals[600];
   const dashColor = selected ? COLORS.neutrals[200] : COLORS.neutrals[500];
 

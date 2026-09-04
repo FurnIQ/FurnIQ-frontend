@@ -1,32 +1,26 @@
-import { Pressable, Text, View, StyleSheet } from "react-native";
-import CheckIcon from "./icons/CheckIcon";
+// components/CategoryCard.tsx
+import { Pressable, Text, StyleSheet } from "react-native";
 import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
 
-type FurnitureTypeCardProps = {
+type CategoryCardProps = {
   label: string;
   icon: (props: { selected?: boolean }) => React.JSX.Element;
   selected: boolean;
   onPress: () => void;
 };
 
-export default function FurnitureTypeCard({
+export default function CategoryCard({
   label,
   icon: Icon,
   selected,
   onPress,
-}: FurnitureTypeCardProps) {
+}: CategoryCardProps) {
   return (
     <Pressable
       style={[styles.card, selected && styles.cardSelected]}
       onPress={onPress}
     >
-      {selected && (
-        <View style={styles.checkBadge}>
-          <CheckIcon />
-        </View>
-      )}
-
       <Icon selected={selected} />
 
       <Text style={[styles.label, selected && styles.labelSelected]}>
@@ -47,14 +41,11 @@ const styles = StyleSheet.create({
     paddingBottom: scale(16),
     paddingHorizontal: scale(8),
     borderRadius: scale(12),
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   cardSelected: {
     backgroundColor: COLORS.brand.primaryAccent[900],
-  },
-  checkBadge: {
-    position: "absolute",
-    top: scale(8),
-    right: scale(82),
   },
   label: {
     fontFamily: FONTS.inter.semiBold,

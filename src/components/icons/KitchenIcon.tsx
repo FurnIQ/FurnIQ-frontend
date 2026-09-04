@@ -21,7 +21,7 @@ export default function KitchenIcon({ selected = false }: IconProps) {
       <Path
         d="M20.6288 26.0586H0.75"
         stroke={strokeColor}
-        stroke-width="0.5"
+        strokeWidth="0.5"
         strokeLinejoin="round"
         strokeDasharray="2 2"
       />

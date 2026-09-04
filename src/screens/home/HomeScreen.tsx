@@ -39,13 +39,17 @@ function getGreeting() {
 }
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">(
     "server",
   );
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   // useEffect(() => {
   //   setProjects([
@@ -124,10 +128,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     <View style={styles.container}>
       <View style={styles.topRowWrapper}>
         <View style={styles.profileWrapper}>
-          <Pressable style={styles.profile}></Pressable>
+          <Pressable style={styles.profile} onPress={handleLogout}></Pressable>
         </View>
         <WordMark background="light" />
       </View>
+
       <RulerDivider flipped={true} />
       <View style={styles.headerWrapper}>
         <Text style={styles.greeting}>
@@ -198,8 +203,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     width: "100%",
-    height: "100%",
+    // height: "100%",
     paddingHorizontal: scale(28),
     paddingVertical: scale(56),
     alignItems: "flex-start",

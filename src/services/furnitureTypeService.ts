@@ -3,6 +3,7 @@ import { api } from "./api";
 export type FurnitureType = {
   id: string;
   name: string;
+  category: string;
   validMaterials: string[];
   minWidth: number;
   maxWidth: number;

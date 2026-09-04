@@ -6,7 +6,7 @@ type IconProps = {
   selected?: boolean;
 };
 
-export default function BookshelfIcon({ selected = false }: IconProps) {
+export default function StorageIcon({ selected = false }: IconProps) {
   const strokeColor = selected ? COLORS.neutrals[100] : COLORS.neutrals[600];
   //   const dotColor = selected ? COLORS.neutrals[50] : COLORS.neutrals[300];
 
@@ -15,14 +15,14 @@ export default function BookshelfIcon({ selected = false }: IconProps) {
       <Path
         d="M39.75 45.75H1.75C1.19772 45.75 0.75 45.3023 0.75 44.75V23.25V12V1.75C0.75 1.19772 1.19771 0.75 1.75 0.75H39.75C40.3023 0.75 40.75 1.19772 40.75 1.75V44.75C40.75 45.3023 40.3023 45.75 39.75 45.75Z"
         stroke={strokeColor}
-        stroke-width="1.5"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M0.75 11.8816H40.2738M40.2738 34.6184H0.75M0.75 23.0132H40.2738"
         stroke={strokeColor}
-        stroke-width="1.2"
+        strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

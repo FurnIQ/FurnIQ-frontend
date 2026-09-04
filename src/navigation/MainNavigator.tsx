@@ -1,18 +1,14 @@
 import HomeScreen from "../screens/home/HomeScreen";
 import NewProjectScreen from "../screens/projects/NewProjectScreen";
+import FurnitureTypeScreen from "../screens/design/FurnitureTypeScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 export type MainStackParamList = {
   Home: undefined;
   NewProject: undefined;
-  FurnitureType: { clientName: string; name: string };
-  Material: { clientName: string; name: string; furnitureType: string };
-  SpaceInput: {
-    clientName: string;
-    name: string;
-    furnitureType: string;
-    material: string;
-  };
+  FurnitureType: undefined;
+  Material: undefined;
+  SpaceInput: undefined;
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -28,6 +24,11 @@ export default function MainNavigator() {
       <MainStack.Screen
         name="NewProject"
         component={NewProjectScreen}
+        options={{ headerShown: false }}
+      />
+      <MainStack.Screen
+        name="FurnitureType"
+        component={FurnitureTypeScreen}
         options={{ headerShown: false }}
       />
     </MainStack.Navigator>

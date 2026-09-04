@@ -6,7 +6,7 @@ type IconProps = {
   selected?: boolean;
 };
 
-export default function TVConsoleIcon({ selected = false }: IconProps) {
+export default function LivingRoomIcon({ selected = false }: IconProps) {
   const strokeColor = selected ? COLORS.neutrals[100] : COLORS.neutrals[600];
   const dashColor = selected ? COLORS.neutrals[200] : COLORS.neutrals[500];
 

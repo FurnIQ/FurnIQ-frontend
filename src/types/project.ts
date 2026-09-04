@@ -1,6 +1,7 @@
 export type Project = {
   id: string;
   name: string;
+  category: string;
   clientName: string;
   status: "in_progress" | "quoted" | "confirmed";
   furnitureType: string;

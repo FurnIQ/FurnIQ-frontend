@@ -10,6 +10,7 @@ import PrimaryButton from "../../components/PrimaryButton";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
+import { useCurrentProject } from "../../store/currentProjectStore";
 
 type NewProjectScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "NewProject">;
@@ -18,13 +19,16 @@ type NewProjectScreenProps = {
 export default function NewProjectScreen({
   navigation,
 }: NewProjectScreenProps) {
+  const { setClientInfo } = useCurrentProject();
   const [clientName, setClientName] = useState("");
   const [name, setName] = useState("");
 
   const canProceed = clientName.trim().length > 0 && name.trim().length > 0;
 
   const handleOpenJob = () => {
-    navigation.navigate("FurnitureType", { clientName, name });
+    console.log(clientName, name);
+    setClientInfo(clientName, name);
+    navigation.navigate("FurnitureType");
   };
 
   return (
