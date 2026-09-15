@@ -112,6 +112,14 @@ export default function TypeSheet({
                 );
               }}
             />
+            {/* <TextInput
+              style={styles.searchInput}
+              placeholder="Search furniture types"
+              placeholderTextColor={COLORS.text.light.muted}
+              value={query}
+              onChangeText={setQuery}
+              autoCapitalize="none"
+            /> */}
             <View style={styles.bottomRow}>
               <WordMark background="light" />
             </View>
@@ -159,7 +167,7 @@ const styles = StyleSheet.create({
     color: COLORS.text.light.secondary,
   },
   header: {
-    gap: scale(12),
+    gap: scale(8),
   },
   headline: {
     fontFamily: FONTS.fraunces.semiBoldItalic,
@@ -169,9 +177,9 @@ const styles = StyleSheet.create({
   searchInput: {
     borderWidth: 1,
     borderColor: COLORS.neutrals[300],
-    borderRadius: scale(8),
+    borderRadius: scale(12),
     paddingHorizontal: scale(16),
-    paddingVertical: scale(12),
+    paddingVertical: scale(16),
     fontFamily: FONTS.inter.regular,
   },
   row: {

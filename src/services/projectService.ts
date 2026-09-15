@@ -12,15 +12,19 @@ export async function getProject(id: string): Promise<Project> {
   return res.data;
 }
 
-export async function createProject(payload: {
+export type CreateProjectPayload = {
   clientName: string;
-  name: string;
+  projectName: string;
   furnitureType: string;
   material: string;
   roomWidth: number;
   roomHeight: number;
   roomDepth: number;
-}): Promise<Project> {
+};
+
+export async function createProject(
+  payload: CreateProjectPayload,
+): Promise<Project> {
   const res = await api.post("/projects", payload);
-  return res.data;
+  return res.data.project;
 }

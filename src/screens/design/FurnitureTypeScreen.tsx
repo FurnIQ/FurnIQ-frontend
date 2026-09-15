@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(28),
     paddingVertical: scale(56),
     gap: scale(24),
+    backgroundColor: COLORS.brand.surface.light[50],
   },
   headerWrapper: {
     width: "100%",

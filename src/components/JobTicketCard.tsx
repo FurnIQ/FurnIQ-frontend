@@ -4,6 +4,7 @@ import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
 
 const STATUS_CONFIG = {
+  draft: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] }, // temporary — backend will send in_progress directly later
   in_progress: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] },
   confirmed: { label: "CONFIRMED", color: COLORS.brand.secondaryAccent[500] },
   quoted: { label: "QUOTED", color: COLORS.neutrals[400] },

@@ -18,3 +18,15 @@ export function getErrorType(err: any): "network" | "server" {
   if (!err.response) return "network";
   return "server";
 }
+
+import { forceLogout } from "../store/authStore";
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      forceLogout();
+    }
+    return Promise.reject(error);
+  },
+);

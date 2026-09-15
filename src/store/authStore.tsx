@@ -1,5 +1,10 @@
-
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { User } from "../types/user";
 
@@ -10,6 +15,7 @@ type AuthContextType = {
   login: (token: string, user: User) => Promise<void>;
   logout: () => Promise<void>;
 };
+let logoutRef: (() => Promise<void>) | null = null;
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -45,8 +51,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
   };
 
+  useEffect(() => {
+    logoutRef = logout;
+    return () => {
+      logoutRef = null;
+    };
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ isLoggedIn, isLoading, user, login, logout }}>
+    <AuthContext.Provider
+      value={{ isLoggedIn, isLoading, user, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -56,4 +71,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
+}
+export function forceLogout() {
+  logoutRef?.();
 }

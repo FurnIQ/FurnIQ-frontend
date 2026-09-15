@@ -3,7 +3,7 @@ export type Project = {
   name: string;
   category: string;
   clientName: string;
-  status: "in_progress" | "quoted" | "confirmed";
+  status: "draft" | "in_progress" | "quoted" | "confirmed";
   furnitureType: string;
   material: string;
   roomDimensions?: {

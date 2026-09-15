@@ -11,5 +11,5 @@ export function feetToCm(feet: number): number {
 }
 
 export function cmToFeet(cm: number): number {
-  return cm / 30.48;
+  return Math.round((cm / 30.48) * 100) / 100; // 2 decimal places
 }
