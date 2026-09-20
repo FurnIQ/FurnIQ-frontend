@@ -19,6 +19,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import { ActivityIndicator } from "react-native";
 
 type FurnitureTypeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "FurnitureType">;
@@ -111,7 +112,12 @@ export default function FurnitureTypeScreen({
   };
 
   if (loading) {
-    return <View style={styles.container} />; // TODO: real loading state
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator />
+        {/* TODO(Phase 3): swap for Rive small-loader animation */}
+      </View>
+    );
   }
 
   return (

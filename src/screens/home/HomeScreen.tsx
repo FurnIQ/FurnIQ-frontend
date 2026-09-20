@@ -14,8 +14,7 @@ import { getErrorType } from "../../services/api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import Svg, { Path } from "react-native-svg";
-import Rive from "rive-react-native";
-import Asset from "expo-asset";
+import { ActivityIndicator } from "react-native";
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
@@ -130,6 +129,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           autoplay
           style={{ width: 200, height: 200 }}
         /> */}
+        <ActivityIndicator />
       </View>
     );
   }

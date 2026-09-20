@@ -27,6 +27,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import { ActivityIndicator } from "react-native";
 
 type SpaceInputScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "SpaceInput">;
@@ -137,9 +138,13 @@ export default function SpaceInputScreen({
   };
 
   if (loading) {
-    return <View style={styles.container} />; // TODO: real loading state
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator />
+        {/* TODO(Phase 3): swap for Rive small-loader animation */}
+      </View>
+    );
   }
-
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.container}>

@@ -22,7 +22,7 @@ export default function PrimaryButton({
       disabled={disabled || loading}
     >
       {loading ? (
-        <ActivityIndicator />
+        <ActivityIndicator /> // TODO(Phase LAST): swap for Rive small-loader animation
       ) : (
         <Text style={styles.label}>{label}</Text>
       )}
