@@ -14,6 +14,8 @@ import { getErrorType } from "../../services/api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import Svg, { Path } from "react-native-svg";
+import Rive from "rive-react-native";
+import Asset from "expo-asset";
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
@@ -121,7 +123,15 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   ).length;
 
   if (loading) {
-    return <View style={styles.container} />; // TODO: real loading state
+    return (
+      <View style={styles.container}>
+        {/* <Rive
+          url="https://raw.githubusercontent.com/inaya-u/metricConverter/cba6b38e4ac38d2503f153f3b01c6e781b64959a/untitled.riv"
+          autoplay
+          style={{ width: 200, height: 200 }}
+        /> */}
+      </View>
+    );
   }
 
   return (
