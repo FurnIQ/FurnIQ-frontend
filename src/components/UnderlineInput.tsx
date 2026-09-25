@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
+import Svg, { Path } from "react-native-svg";
 
 type Props = {
   label?: string;
@@ -51,19 +52,27 @@ export default function UnderlineInput({
         </View>
       )}
 
-      <TextInput
-        style={[
-          styles.input,
-          { color: textColor, borderBottomColor: borderColor, fontFamily },
-        ]}
-        placeholder={placeholder}
-        placeholderTextColor={COLORS.text.light.muted}
-        value={value}
-        onChangeText={onChangeText}
-        secureTextEntry={secureTextEntry && !isVisible}
-        keyboardType={keyboardType}
-        autoCapitalize="none"
-      />
+      <View style={styles.inputBox}>
+        <TextInput
+          style={[
+            styles.input,
+            { color: textColor, borderBottomColor: borderColor, fontFamily },
+          ]}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.text.light.muted}
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={secureTextEntry && !isVisible}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+        />
+        <Svg width="100%" height={scale(11)} viewBox="0 0 356 11" fill="none">
+          <Path
+            d="M0 0H356H0M356 5C356 8.03757 353.538 10.5 350.5 10.5H5.5C2.46243 10.5 0 8.03757 0 5C0 7.48528 2.23858 9.5 5 9.5H351C353.761 9.5 356 7.48528 356 5ZM356 5M0 10V0V10M0 10M356 0V10V0"
+            fill="#C4B5A8"
+          />
+        </Svg>
+      </View>
 
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
@@ -93,10 +102,15 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.inter.regular,
     letterSpacing: 0.7,
   },
+  inputBox: {
+    gap: 0,
+    padding: 0,
+  },
   input: {
     fontSize: scale(15),
-    borderBottomWidth: scale(1),
-    paddingVertical: scale(16),
+    // borderBottomWidth: scale(1),
+    paddingTop: scale(16),
+    paddingBottom: scale(10),
     borderRadius: scale(5),
     letterSpacing: 0.7,
   },
