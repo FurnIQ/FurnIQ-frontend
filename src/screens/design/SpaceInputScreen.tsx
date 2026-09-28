@@ -238,14 +238,14 @@ export default function SpaceInputScreen({
         {/* "Add a room photo" — hidden/disabled for V1, backend not built yet */}
 
         <View style={styles.emptySpace} />
-
-        <PrimaryButton
-          label="Generate Design"
-          onPress={handleGenerateDesign}
-          disabled={!dimensionsValid}
-          loading={submitting}
-        />
-
+        <View style={{ width: "100%" }}>
+          <PrimaryButton
+            label="Generate Design"
+            onPress={handleGenerateDesign}
+            disabled={!dimensionsValid}
+            loading={submitting}
+          />
+        </View>
         <ErrorCard
           visible={errorVisible}
           type={errorType}

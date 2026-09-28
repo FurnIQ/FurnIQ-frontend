@@ -1,3 +1,4 @@
+// components/PrimaryButton.tsx
 import { Pressable, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { scale } from "../utils/responsive";
 import { COLORS, FONTS } from "../theme";
@@ -32,7 +33,7 @@ export default function PrimaryButton({
 
 const styles = StyleSheet.create({
   button: {
-    width: "100%",
+    // width removed — sizing is now the parent's decision (flex, fixed width, whatever)
     alignItems: "center",
     paddingVertical: scale(20),
     backgroundColor: COLORS.brand.primaryAccent[900],

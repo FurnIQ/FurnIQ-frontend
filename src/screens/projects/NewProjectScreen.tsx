@@ -89,11 +89,13 @@ export default function NewProjectScreen({
         </View>
       </View>
       <View style={styles.emptySpace}></View>
-      <PrimaryButton
-        label="Open this job"
-        onPress={handleOpenJob}
-        disabled={!canProceed}
-      />
+      <View style={{ width: "100%" }}>
+        <PrimaryButton
+          label="Open this job"
+          onPress={handleOpenJob}
+          disabled={!canProceed}
+        />
+      </View>
     </View>
   );
 }
