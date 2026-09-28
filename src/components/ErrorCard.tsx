@@ -47,9 +47,20 @@ export default function ErrorCard({
           <Text style={styles.headline}>{headline}</Text>
           <Text style={styles.body}>{sub}</Text>
 
-          <Pressable style={styles.button} onPress={onRetry}>
-            <Text style={styles.buttonText}>Try again</Text>
-          </Pressable>
+          <View style={styles.actions}>
+            {onDismiss && (
+              <Pressable
+                style={styles.ghostButton}
+                onPress={onDismiss}
+                hitSlop={8}
+              >
+                <Text style={styles.ghostButtonText}>Not now</Text>
+              </Pressable>
+            )}
+            <Pressable style={styles.button} onPress={onRetry}>
+              <Text style={styles.buttonText}>Try again</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>
@@ -59,7 +70,11 @@ export default function ErrorCard({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    // Warm dark-brown scrim instead of flat black — keeps the dim
+    // consistent with the app's palette rather than a generic modal fade.
+    // Swap for a matching theme token if one already exists (e.g. an
+    // ink/900 color at reduced opacity).
+    backgroundColor: "rgba(31,22,13,0.55)",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: scale(28),
@@ -69,11 +84,16 @@ const styles = StyleSheet.create({
     gap: scale(16),
     backgroundColor: COLORS.neutrals[100],
     paddingHorizontal: scale(24),
-    paddingVertical: scale(20),
-    borderColor: COLORS.neutrals[400],
-    borderWidth: 1.5,
-    borderStyle: "dashed",
-    borderRadius: scale(8),
+    paddingVertical: scale(24),
+    borderRadius: scale(20),
+    // Depth comes from a soft shadow, not a border. Dashed strokes are
+    // reserved elsewhere in the app for "not available yet" states, which
+    // isn't the right signal for an error the person can actively act on.
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 28,
+    elevation: 10,
   },
   headline: {
     fontFamily: FONTS.fraunces.semiBoldItalic,
@@ -88,17 +108,32 @@ const styles = StyleSheet.create({
     lineHeight: scale(21),
     color: COLORS.text.light.secondary,
   },
+  actions: {
+    flexDirection: "row",
+    gap: scale(12),
+  },
   button: {
-    width: "100%",
-    paddingVertical: scale(12),
+    flex: 1,
+    paddingVertical: scale(14),
     alignItems: "center",
     backgroundColor: COLORS.brand.primaryAccent[900],
-    borderRadius: scale(8),
+    borderRadius: scale(14),
   },
   buttonText: {
     fontFamily: FONTS.inter.semiBold,
     fontSize: scale(16),
     letterSpacing: 0.3,
     color: COLORS.text.dark.primary,
+  },
+  ghostButton: {
+    flex: 1,
+    paddingVertical: scale(14),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ghostButtonText: {
+    fontFamily: FONTS.inter.semiBold,
+    fontSize: scale(15),
+    color: COLORS.text.light.secondary,
   },
 });

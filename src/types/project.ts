@@ -1,18 +1,23 @@
+// types/project.ts — add designs to the existing Project type
+import { Design } from "./design";
+
 export type Project = {
   id: string;
-  name: string;
-  category: string;
+  ownerId: string;
   clientName: string;
-  status: "draft" | "in_progress" | "quoted" | "confirmed";
+  projectName: string;
+  projectNumber: string;
   furnitureType: string;
+  category: string;
   material: string;
-  roomDimensions?: {
-    length: number;
-    width: number;
-    height: number;
-    unit: "mm" | "feet";
-  };
+  status: "in_progress" | "quoted" | "confirmed";
+  roomWidth: number;
+  roomHeight: number;
+  roomDepth: number;
+  designs: Design[];
+  costEstimates: unknown[]; // shape unknown yet — empty array in every capture so far
   roomPhotoUrl?: string;
   confirmedDesignId?: string;
   createdAt: string;
+  updatedAt: string;
 };

@@ -30,3 +30,10 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+export function getInsufficientCreditsMessage(err: any): string | null {
+  if (err?.response?.status === 402) {
+    return err.response.data?.message ?? "Insufficient credits.";
+  }
+  return null;
+}

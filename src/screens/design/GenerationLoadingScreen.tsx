@@ -1,7 +1,135 @@
 // screens/design/GenerationLoadingScreen.tsx
-import SplashScreen from "../SplashScreen";
-// paste SplashScreen's actual content here, or for now:
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  ActivityIndicator,
+  StyleSheet,
+} from "react-native";
+import ErrorCard from "../../components/ErrorCard";
+import {
+  generateDesign,
+  generateImage,
+} from "../../services/mock/designService"; // TODO: swap to ../../services/designService when going live
+import { getProject } from "../../services/mock/projectService"; // TODO: swap to ../../services/projectService when going live
+import {
+  getErrorType,
+  getInsufficientCreditsMessage,
+} from "../../services/api";
+import { Design } from "../../types/design";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RouteProp } from "@react-navigation/native";
+import { MainStackParamList } from "../../navigation/MainNavigator";
+import { COLORS } from "../../theme";
 
-export default function GenerationLoadingScreen() {
-  return <SplashScreen />;
+type GenerationLoadingScreenProps = {
+  navigation: NativeStackNavigationProp<
+    MainStackParamList,
+    "GenerationLoading"
+  >;
+  route: RouteProp<MainStackParamList, "GenerationLoading">;
+};
+
+export default function GenerationLoadingScreen({
+  navigation,
+  route,
+}: GenerationLoadingScreenProps) {
+  const { projectId } = route.params;
+
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorType, setErrorType] = useState<"network" | "server" | "ai">("ai");
+  const [creditsMessage, setCreditsMessage] = useState<string | null>(null);
+
+  // results of steps that already succeeded — retry skips these, so a late failure never re-spends earlier credits
+  const designIdRef = useRef<string | null>(null);
+  const designRef = useRef<Design | null>(null);
+
+  const goHome = () =>
+    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+
+  const runGeneration = async () => {
+    setErrorVisible(false);
+    try {
+      let designId = designIdRef.current;
+      if (!designId) {
+        designId = (await generateDesign(projectId)).designId;
+        designIdRef.current = designId;
+      }
+
+      let design = designRef.current;
+      if (!design) {
+        const project = await getProject(projectId);
+        const match = project.designs.find((d) => d.id === designId);
+        if (!match) {
+          setErrorType("server");
+          setErrorVisible(true);
+          return;
+        }
+        design = match;
+        designRef.current = match;
+      }
+
+      const { imageUrl } = await generateImage(projectId);
+
+      navigation.reset({
+        index: 1,
+        routes: [
+          { name: "Home" },
+          {
+            name: "DesignPreview",
+            params: {
+              projectId,
+              designId: design.id,
+              componentJson: design.componentJson,
+              imageUrl,
+            },
+          },
+        ],
+      });
+    } catch (err) {
+      const creditsMsg = getInsufficientCreditsMessage(err);
+      if (creditsMsg) {
+        setCreditsMessage(creditsMsg);
+        return;
+      }
+      setErrorType(getErrorType(err));
+      setErrorVisible(true);
+    }
+  };
+
+  useEffect(() => {
+    runGeneration();
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      {creditsMessage ? (
+        <View>
+          <Text>{creditsMessage}</Text>
+          {/* TODO(credits): replace with the designed insufficient-credits UI */}
+          <Pressable onPress={goHome}>
+            <Text>Back to projects</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <ActivityIndicator
+          size="large"
+          color={COLORS.brand.primaryAccent[500]}
+        />
+        // TODO(Phase 3): swap for the real cube+orb animation once the approach is decided
+      )}
+
+      <ErrorCard
+        visible={errorVisible}
+        type={errorType}
+        onRetry={runGeneration}
+        onDismiss={goHome}
+      />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: "center", justifyContent: "center" },
+});

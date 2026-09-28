@@ -1,5 +1,4 @@
 // screens/design/SpaceInputScreen.tsx
-// import {} from "react-native";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -8,6 +7,7 @@ import {
   StyleSheet,
   TouchableWithoutFeedback,
   Keyboard,
+  ActivityIndicator,
 } from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
@@ -19,7 +19,6 @@ import {
   FurnitureType,
 } from "../../services/furnitureTypeService";
 import { createProject } from "../../services/projectService";
-import { generateDesign } from "../../services/designService";
 import { getErrorType } from "../../services/api";
 import { useCurrentProject } from "../../store/currentProjectStore";
 import { mmToCm, cmToMm, feetToCm, cmToFeet } from "../../utils/units";
@@ -27,14 +26,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
-import { ActivityIndicator } from "react-native";
 
 type SpaceInputScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "SpaceInput">;
 };
 
 type Unit = "mm" | "ft";
-type FailedAction = "loadTypes" | "generate" | null;
+type FailedAction = "loadTypes" | "createProject" | null;
 
 export default function SpaceInputScreen({
   navigation,
@@ -53,10 +51,14 @@ export default function SpaceInputScreen({
 
   const [unit, setUnit] = useState<Unit>("ft");
 
-  // source of truth — always cm
   const [depthCm, setDepthCm] = useState(0);
   const [widthCm, setWidthCm] = useState(0);
   const [heightCm, setHeightCm] = useState(0);
+
+  const [depthError, setDepthError] = useState(false);
+  const [widthError, setWidthError] = useState(false);
+  const [heightError, setHeightError] = useState(false);
+  const hasAnyFieldError = depthError || widthError || heightError;
 
   const loadTypes = async () => {
     setLoading(true);
@@ -79,14 +81,13 @@ export default function SpaceInputScreen({
 
   const selectedType = types.find((t) => t.name === draft.furnitureType);
 
-  // convert cm -> displayed unit for rendering
   const toDisplay = (cm: number) => (unit === "mm" ? cmToMm(cm) : cmToFeet(cm));
-
-  // convert typed display value -> cm for storage
   const fromDisplay = (value: number) =>
     unit === "mm" ? mmToCm(value) : feetToCm(value);
+  const stepForUnit = unit === "mm" ? 10 : 0.1;
 
   const dimensionsValid =
+    !hasAnyFieldError &&
     !!selectedType &&
     depthCm >= selectedType.minDepth &&
     depthCm <= selectedType.maxDepth &&
@@ -95,6 +96,7 @@ export default function SpaceInputScreen({
     heightCm >= selectedType.minHeight &&
     heightCm <= selectedType.maxHeight;
 
+  // creates the project only — GenerationLoadingScreen owns generate → getProject → generateImage
   const handleGenerateDesign = async () => {
     if (
       !draft.clientName ||
@@ -102,7 +104,7 @@ export default function SpaceInputScreen({
       !draft.furnitureType ||
       !draft.material
     ) {
-      return; // shouldn't happen if flow was followed, but guards against a bad state
+      return;
     }
 
     setSubmitting(true);
@@ -116,15 +118,12 @@ export default function SpaceInputScreen({
         roomHeight: heightCm,
         roomDepth: depthCm,
       });
-      console.log(project);
-      await generateDesign(project.id);
 
       resetDraft();
       navigation.navigate("GenerationLoading", { projectId: project.id });
     } catch (err) {
-      console.log(err); // temporary
       setErrorTypeState(getErrorType(err));
-      setLastFailedAction("generate");
+      setLastFailedAction("createProject");
       setErrorVisible(true);
     } finally {
       setSubmitting(false);
@@ -134,17 +133,18 @@ export default function SpaceInputScreen({
   const handleRetry = () => {
     setErrorVisible(false);
     if (lastFailedAction === "loadTypes") loadTypes();
-    if (lastFailedAction === "generate") handleGenerateDesign();
+    if (lastFailedAction === "createProject") handleGenerateDesign();
   };
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator />
+      <View style={[styles.container, styles.loadingContainer]}>
+        <ActivityIndicator color={COLORS.brand.primaryAccent[500]} />
         {/* TODO(Phase 3): swap for Rive small-loader animation */}
       </View>
     );
   }
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.container}>
@@ -155,9 +155,8 @@ export default function SpaceInputScreen({
         <RulerDivider />
 
         <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.eyebrow}>STEP 2 OF 2</Text>
-          </View>
+          <Text style={styles.eyebrow}>STEP 2 OF 2</Text>
+
           <View style={styles.headerBottomGroup}>
             <Text style={styles.headline}>Tell me{"\n"}the space</Text>
 
@@ -198,37 +197,47 @@ export default function SpaceInputScreen({
           </View>
         </View>
 
-        {/* 3D wireframe cube visual goes here — separate build */}
+        {/* 3D wireframe cube visual — placeholder until Phase 3's real build */}
+        <View style={styles.cubePlaceholder}>
+          <Text style={styles.cubePlaceholderText}>3D preview coming soon</Text>
+        </View>
 
-        <View style={styles.dimensionsRow}>
+        <View style={styles.dimensionsCard}>
           <DimensionStepper
             label="DEPTH"
             value={toDisplay(depthCm)}
             unit={unit}
+            step={stepForUnit}
             min={selectedType ? toDisplay(selectedType.minDepth) : undefined}
             max={selectedType ? toDisplay(selectedType.maxDepth) : undefined}
             onChange={(val) => setDepthCm(fromDisplay(val))}
+            onErrorChange={setDepthError}
           />
           <DimensionStepper
             label="WIDTH"
             value={toDisplay(widthCm)}
             unit={unit}
+            step={stepForUnit}
             min={selectedType ? toDisplay(selectedType.minWidth) : undefined}
             max={selectedType ? toDisplay(selectedType.maxWidth) : undefined}
             onChange={(val) => setWidthCm(fromDisplay(val))}
+            onErrorChange={setWidthError}
           />
           <DimensionStepper
             label="HEIGHT"
             value={toDisplay(heightCm)}
             unit={unit}
+            step={stepForUnit}
             min={selectedType ? toDisplay(selectedType.minHeight) : undefined}
             max={selectedType ? toDisplay(selectedType.maxHeight) : undefined}
             onChange={(val) => setHeightCm(fromDisplay(val))}
+            onErrorChange={setHeightError}
           />
         </View>
 
         {/* "Add a room photo" — hidden/disabled for V1, backend not built yet */}
-        <View style={styles.emptySpace}></View>
+
+        <View style={styles.emptySpace} />
 
         <PrimaryButton
           label="Generate Design"
@@ -257,10 +266,8 @@ const styles = StyleSheet.create({
     gap: scale(24),
     backgroundColor: COLORS.brand.surface.light[50],
   },
-  headerRow: {
-    width: "100%",
-    gap: scale(4),
-  },
+  loadingContainer: { alignItems: "center", justifyContent: "center" },
+  headerRow: { width: "100%", gap: scale(4) },
   eyebrow: {
     fontFamily: FONTS.inter.medium,
     color: COLORS.brand.primaryAccent[400],
@@ -285,7 +292,6 @@ const styles = StyleSheet.create({
     height: scale(40),
     gap: scale(2),
     padding: scale(4),
-    overflow: "visible",
     backgroundColor: COLORS.neutrals[100],
     borderColor: COLORS.neutrals[300],
     borderWidth: scale(1),
@@ -294,34 +300,39 @@ const styles = StyleSheet.create({
   unitOption: {
     flex: 1,
     height: "100%",
-    padding: scale(10),
     alignItems: "center",
     justifyContent: "center",
     borderRadius: scale(8),
   },
-  unitOptionActive: {
-    flex: 1,
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.brand.primaryAccent[900],
-  },
+  unitOptionActive: { backgroundColor: COLORS.brand.primaryAccent[900] },
   unitText: {
     fontSize: scale(12),
     color: COLORS.text.light.muted,
     fontFamily: FONTS.inter.semiBold,
     letterSpacing: 1.5,
   },
-  unitTextActive: {
-    color: COLORS.text.dark.primary,
-  },
-  dimensionsRow: {
-    flexDirection: "row",
+  unitTextActive: { color: COLORS.text.dark.primary },
+  dimensionsCard: {
     width: "100%",
-    gap: scale(4),
-    justifyContent: "space-between",
+    gap: scale(16),
+    paddingHorizontal: scale(16),
+    paddingVertical: scale(16),
+    borderRadius: scale(8),
+    borderWidth: scale(1),
+    borderColor: COLORS.neutrals[300],
   },
-  emptySpace: {
-    flex: 1,
+  cubePlaceholder: {
+    width: "100%",
+    height: scale(188),
+    borderRadius: scale(8),
+    backgroundColor: COLORS.brand.surface.dark[900],
+    alignItems: "center",
+    justifyContent: "center",
   },
+  cubePlaceholderText: {
+    fontFamily: FONTS.inter.regular,
+    fontSize: scale(13),
+    color: COLORS.text.dark.muted ?? COLORS.neutrals[400],
+  },
+  emptySpace: { flex: 1 },
 });

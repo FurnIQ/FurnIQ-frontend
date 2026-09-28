@@ -117,24 +117,24 @@ export default function LoginScreen({ navigation }: Props) {
           />
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          <View style={styles.btnContainer}>
-            <Pressable
-              style={styles.loginBtn}
-              onPress={handleLogin}
-              disabled={isLoading}
-            >
-              <Text style={styles.loginBtnText}>
-                {isLoading ? "Logging in..." : "Log in"}
-              </Text>
-            </Pressable>
+        </View>
+        <View style={styles.btnContainer}>
+          <Pressable
+            style={styles.loginBtn}
+            onPress={handleLogin}
+            disabled={isLoading}
+          >
+            <Text style={styles.loginBtnText}>
+              {isLoading ? "Logging in..." : "Log in"}
+            </Text>
+          </Pressable>
 
-            <Pressable onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.signupPrompt}>
-                New to the workshop?{" "}
-                <Text style={styles.signupLink}>Sign up</Text>
-              </Text>
-            </Pressable>
-          </View>
+          <Pressable onPress={() => navigation.navigate("Register")}>
+            <Text style={styles.signupPrompt}>
+              New to the workshop?{" "}
+              <Text style={styles.signupLink}>Sign up</Text>
+            </Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

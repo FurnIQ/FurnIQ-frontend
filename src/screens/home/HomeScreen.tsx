@@ -98,6 +98,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     setLoading(true);
     try {
       const data = await getProjects();
+      // console.log(data[0]); //rem
       setProjects(data);
       setErrorVisible(false);
     } catch (err) {
@@ -168,9 +169,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <JobTicketCard
-                id={item.id}
+                id={item.projectNumber}
+                projectId={item.id}
                 clientName={item.clientName}
-                name={item.name}
+                name={item.projectName}
                 category={item.furnitureType}
                 status={item.status}
                 date={item.createdAt}

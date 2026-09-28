@@ -1,17 +1,25 @@
+// navigation/MainNavigator.tsx
 import HomeScreen from "../screens/home/HomeScreen";
 import NewProjectScreen from "../screens/projects/NewProjectScreen";
 import FurnitureTypeScreen from "../screens/design/FurnitureTypeScreen";
 import SpaceInputScreen from "../screens/design/SpaceInputScreen";
 import GenerationLoadingScreen from "../screens/design/GenerationLoadingScreen";
+import DesignPreviewScreen from "../screens/design/DesignPreviewScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { ComponentJson } from "../types/design";
 
 export type MainStackParamList = {
   Home: undefined;
   NewProject: undefined;
   FurnitureType: undefined;
-  Material: undefined;
   SpaceInput: undefined;
   GenerationLoading: { projectId: string };
+  DesignPreview: {
+    projectId: string;
+    designId: string;
+    componentJson?: ComponentJson;
+    imageUrl: string;
+  };
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -42,6 +50,11 @@ export default function MainNavigator() {
       <MainStack.Screen
         name="GenerationLoading"
         component={GenerationLoadingScreen}
+        options={{ headerShown: false }}
+      />
+      <MainStack.Screen
+        name="DesignPreview"
+        component={DesignPreviewScreen}
         options={{ headerShown: false }}
       />
     </MainStack.Navigator>

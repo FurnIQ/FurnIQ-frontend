@@ -1,16 +1,18 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
+import { deleteProject } from "../services/projectService";
 
 const STATUS_CONFIG = {
-  draft: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] }, // temporary — backend will send in_progress directly later
+  // draft: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] }, // temporary — backend will send in_progress directly later
   in_progress: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] },
   confirmed: { label: "CONFIRMED", color: COLORS.brand.secondaryAccent[500] },
   quoted: { label: "QUOTED", color: COLORS.neutrals[400] },
 };
 type JobTicketCardProps = {
   id: string;
+  projectId: string;
   clientName: string;
   name: string;
   category: string;
@@ -27,6 +29,7 @@ function formatDate(iso: string) {
 
 export default function JobTicketCard({
   id,
+  projectId,
   clientName,
   name, // "Kitchen cabinet redesign."
   category, // "Kitchen"
@@ -35,8 +38,22 @@ export default function JobTicketCard({
 }: JobTicketCardProps) {
   const statusStyle = STATUS_CONFIG[status] ?? STATUS_CONFIG.quoted;
 
+  //delete below later
+  const handleDelete = async () => {
+    try {
+      // Pass the specific card's ID directly to your service function
+      const data = await deleteProject(projectId);
+      console.log("Project deleted successfully:", data);
+
+      // TODO: Trigger a state refresh here so the card disappears from the UI
+    } catch (error) {
+      console.error("Failed to delete project:", error);
+    }
+  };
+  // delete above later
+
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={handleDelete}>
       <View style={styles.topWrapper}>
         <View style={styles.topRow}>
           <Text style={styles.id}>#{id}</Text>
@@ -57,7 +74,7 @@ export default function JobTicketCard({
         <Text style={styles.category}>{category}</Text>
         <Text style={styles.date}>{formatDate(date)}</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 

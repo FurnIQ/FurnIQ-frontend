@@ -1,14 +1,16 @@
-// One panel/part of the furniture
+// types/design.ts
+// One panel/part of the furniture — all dimensions/positions in cm, per Wale (backend's native unit, matches roomWidth/roomHeight/roomDepth)
 export type Component = {
+  id: string;
   name: string;
-  width: number; // mm
-  height: number; // mm
-  depth: number; // mm — material thickness
+  width: number; // cm
+  height: number; // cm
+  depth: number; // cm — material thickness
   qty: number;
   material: string;
-  positionX: number; // mm — position in the room
-  positionY: number; // mm — height from floor
-  positionZ: number; // mm — depth into room
+  positionX: number; // cm — position in the room
+  positionY: number; // cm — height from floor
+  positionZ: number; // cm — depth into room
   rotationY: 0 | 90 | -90 | 180; // degrees — only these 4 values allowed
   componentType:
     | "carcass"
@@ -21,19 +23,23 @@ export type Component = {
     | "divider";
 };
 
-// The full design — the "component JSON" the docs keep talkin bout
-export type ComponentJSON = {
+// The full design — the "component JSON" the docs keep talking about
+export type ComponentJson = {
   layoutName: string;
-  totalWidth: number; // mm
-  totalHeight: number; // mm
-  totalDepth: number; // mm
+  totalWidth: number; // cm
+  totalHeight: number; // cm
+  totalDepth: number; // cm
   components: Component[];
 };
 
-// What a screen actually gets back when it asks for a design
+// What a screen actually gets back for a single design (nested under Project.designs[])
 export type Design = {
-  designId: string;
-  imageUrl: string;
-  status: "pending" | "complete" | "failed";
-  componentJSON?: ComponentJSON; // only sent when 3D view is requested — see note below
+  id: string;
+  projectId: string;
+  imageUrl: string | null;
+  isConfirmed: boolean;
+  furnitureType: string;
+  createdAt: string;
+  componentJson?: ComponentJson; // real field key is lowercase "componentJson" — matches the wire shape exactly
+  materialBreakdown: unknown[]; // shape unknown yet, empty in every real sample so far
 };

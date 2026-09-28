@@ -7,9 +7,22 @@ export type GenerateDesignResponse = {
   status: string;
 };
 
+export type GenerateImageResponse = {
+  message: string;
+  designId: string;
+  imageUrl: string;
+};
+
 export async function generateDesign(
   projectId: string,
 ): Promise<GenerateDesignResponse> {
   const res = await api.post(`/projects/${projectId}/generate`);
+  return res.data;
+}
+
+export async function generateImage(
+  projectId: string,
+): Promise<GenerateImageResponse> {
+  const res = await api.post(`/projects/${projectId}/generate-image`);
   return res.data;
 }
