@@ -6,7 +6,7 @@ import {
 
 export const MOCK_DESIGN_ID = "c3e155ec-3868-487d-828c-5434a2069209";
 const MOCK_IMAGE_URL =
-  "https://res.cloudinary.com/mdn8fsoq/image/upload/v1790527149/furniq-designs/qnfbdvzgvxrhllo8lqez.png";
+  "https://res.cloudinary.com/mdn8fsog/image/upload/v1790502297/furniq-designs/c6xaikagiszwzxsxv4og.png";
 
 export async function generateDesign(
   projectId: string,

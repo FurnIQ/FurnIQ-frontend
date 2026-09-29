@@ -40,6 +40,6 @@ export type Design = {
   isConfirmed: boolean;
   furnitureType: string;
   createdAt: string;
-  componentJson?: ComponentJson; // real field key is lowercase "componentJson" — matches the wire shape exactly
+  componentJson: ComponentJson; // real field key is lowercase "componentJson" — matches the wire shape exactly
   materialBreakdown: unknown[]; // shape unknown yet, empty in every real sample so far
 };

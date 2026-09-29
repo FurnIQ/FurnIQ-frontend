@@ -17,7 +17,7 @@ import {
   getErrorType,
   getInsufficientCreditsMessage,
 } from "../../services/api";
-import { Design } from "../../types/design";
+import { useCurrentDesign } from "../../store/currentDesignStore";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
@@ -36,20 +36,22 @@ export default function GenerationLoadingScreen({
   route,
 }: GenerationLoadingScreenProps) {
   const { projectId } = route.params;
+  const { setDesign } = useCurrentDesign();
 
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">("ai");
   const [creditsMessage, setCreditsMessage] = useState<string | null>(null);
 
-  // results of steps that already succeeded — retry skips these, so a late failure never re-spends earlier credits
+  // results of steps that already succeeded — retry skips these, so a later failure never re-spends earlier credits
   const designIdRef = useRef<string | null>(null);
-  const designRef = useRef<Design | null>(null);
+  const designRef = useRef<ReturnType<typeof useCurrentDesign>["design"]>(null);
 
   const goHome = () =>
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
 
   const runGeneration = async () => {
     setErrorVisible(false);
+    setCreditsMessage(null);
     try {
       let designId = designIdRef.current;
       if (!designId) {
@@ -71,20 +73,15 @@ export default function GenerationLoadingScreen({
       }
 
       const { imageUrl } = await generateImage(projectId);
+      const finalDesign = { ...design, imageUrl };
+
+      setDesign(finalDesign);
 
       navigation.reset({
         index: 1,
         routes: [
           { name: "Home" },
-          {
-            name: "DesignPreview",
-            params: {
-              projectId,
-              designId: design.id,
-              componentJson: design.componentJson,
-              imageUrl,
-            },
-          },
+          { name: "DesignPreview", params: { projectId } },
         ],
       });
     } catch (err) {

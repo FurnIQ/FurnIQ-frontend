@@ -14,12 +14,7 @@ export type MainStackParamList = {
   FurnitureType: undefined;
   SpaceInput: undefined;
   GenerationLoading: { projectId: string };
-  DesignPreview: {
-    projectId: string;
-    designId: string;
-    componentJson?: ComponentJson;
-    imageUrl: string;
-  };
+  DesignPreview: { projectId: string };
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
