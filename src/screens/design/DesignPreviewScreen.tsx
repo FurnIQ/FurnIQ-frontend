@@ -109,12 +109,17 @@ export default function DesignPreviewScreen({
 
         <View style={styles.secondaryRow}>
           <View style={{ flex: 1 }}>
-            <SecondaryButton label="Edit this" onPress={handleEditThis} />
+            <SecondaryButton
+              label="Edit this"
+              onPress={handleEditThis}
+              cpa="25"
+            />
           </View>
           <View style={{ flex: 1 }}>
             <SecondaryButton
               label="Generate Another"
               onPress={handleGenerateAnother}
+              cpa="20"
             />
           </View>
         </View>

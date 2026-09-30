@@ -1,6 +1,12 @@
 // screens/projects/NewProjectScreen.tsx
 import React, { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableWithoutFeedback,
+  Keyboard,
+} from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import BackHeader from "../../components/BackHeader";
@@ -26,77 +32,79 @@ export default function NewProjectScreen({
   const canProceed = clientName.trim().length > 0 && name.trim().length > 0;
 
   const handleOpenJob = () => {
-    console.log(clientName, name);
+    // console.log(clientName, name);
     setClientInfo(clientName, name);
     navigation.navigate("FurnitureType");
   };
 
   return (
-    <View style={styles.container}>
-      <BackHeader label="Projects" onPress={() => navigation.goBack()} />
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={styles.container}>
+        <BackHeader label="Projects" onPress={() => navigation.goBack()} />
 
-      <RulerDivider />
+        <RulerDivider />
 
-      <View style={styles.headerWrapper}>
-        <Text style={styles.eyebrow}>NEW JOB</Text>
-        <Text style={styles.headline}>Who's this job for?</Text>
-        <Text style={styles.body}>
-          Name the client and the project —{" "}
-          <Text style={styles.brandWord}>Grain</Text> handles everything from
-          here.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <View style={styles.cardTopRow}>
-          <Text style={styles.jobNumber}>#004</Text>
-          <Text style={styles.datePlaceholder}>-/-/-</Text>
+        <View style={styles.headerWrapper}>
+          <Text style={styles.eyebrow}>NEW JOB</Text>
+          <Text style={styles.headline}>Who's this job for?</Text>
+          <Text style={styles.body}>
+            Name the client and the project —{" "}
+            <Text style={styles.brandWord}>Grain</Text> handles everything from
+            here.
+          </Text>
         </View>
 
-        <UnderlineInput
-          label="CLIENT NAME"
-          placeholder="e.g. Mrs Bello"
-          fontFamily={FONTS.fraunces.regular}
-          textColor={COLORS.text.light.secondary}
-          value={clientName}
-          onChangeText={setClientName}
-        />
+        <View style={styles.card}>
+          <View style={styles.cardTopRow}>
+            <Text style={styles.jobNumber}>#00?</Text>
+            <Text style={styles.datePlaceholder}>-/-/-</Text>
+          </View>
 
-        <UnderlineInput
-          label="PROJECT NAME"
-          placeholder="e.g. Master Bedroom Wardrobe"
-          textColor={COLORS.text.light.secondary}
-          value={name}
-          onChangeText={setName}
-        />
+          <UnderlineInput
+            label="CLIENT NAME"
+            placeholder="e.g. Mrs Bello"
+            fontFamily={FONTS.fraunces.regular}
+            textColor={COLORS.text.light.secondary}
+            value={clientName}
+            onChangeText={setClientName}
+          />
 
-        <View style={styles.dashedDivider} />
+          <UnderlineInput
+            label="PROJECT NAME"
+            placeholder="e.g. Master Bedroom Wardrobe"
+            textColor={COLORS.text.light.secondary}
+            value={name}
+            onChangeText={setName}
+          />
 
-        <View style={styles.bottomRowWrapper}>
-          <Text style={styles.nextStepHint}>Furniture type → next step</Text>
-          <Svg
-            width={scale(50)}
-            height={scale(4)}
-            viewBox="0 0 50 4"
-            fill="none"
-          >
-            <Path
-              d="M0.300003 4V1M49.3 4V1M24.3 4V2M39.3 4V2M9.3 4V2M16.8 4V0M31.8 4V0"
-              stroke="#A89B8C"
-              strokeWidth="0.6"
-            />
-          </Svg>
+          <View style={styles.dashedDivider} />
+
+          <View style={styles.bottomRowWrapper}>
+            <Text style={styles.nextStepHint}>Furniture type → next step</Text>
+            <Svg
+              width={scale(50)}
+              height={scale(4)}
+              viewBox="0 0 50 4"
+              fill="none"
+            >
+              <Path
+                d="M0.300003 4V1M49.3 4V1M24.3 4V2M39.3 4V2M9.3 4V2M16.8 4V0M31.8 4V0"
+                stroke="#A89B8C"
+                strokeWidth="0.6"
+              />
+            </Svg>
+          </View>
+        </View>
+        <View style={styles.emptySpace}></View>
+        <View style={{ width: "100%" }}>
+          <PrimaryButton
+            label="Open this job"
+            onPress={handleOpenJob}
+            disabled={!canProceed}
+          />
         </View>
       </View>
-      <View style={styles.emptySpace}></View>
-      <View style={{ width: "100%" }}>
-        <PrimaryButton
-          label="Open this job"
-          onPress={handleOpenJob}
-          disabled={!canProceed}
-        />
-      </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 }
 

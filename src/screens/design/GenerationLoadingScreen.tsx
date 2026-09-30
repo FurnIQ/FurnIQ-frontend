@@ -8,17 +8,15 @@ import {
   StyleSheet,
 } from "react-native";
 import ErrorCard from "../../components/ErrorCard";
-import {
-  generateDesign,
-  generateImage,
-} from "../../services/mock/designService"; // TODO: swap to ../../services/designService when going live
-import { getProject } from "../../services/mock/projectService"; // TODO: swap to ../../services/projectService when going live
+import { generateDesign, generateImage } from "../../services/designService"; // TODO: swap to ../../services/designService when going live
+import { getProject } from "../../services/projectService"; // TODO: swap to ../../services/projectService when going live
 import {
   getErrorType,
   getInsufficientCreditsMessage,
 } from "../../services/api";
 import { useCurrentDesign } from "../../store/currentDesignStore";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useCurrentProject } from "../../store/currentProjectStore";
 import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { COLORS } from "../../theme";
@@ -37,7 +35,7 @@ export default function GenerationLoadingScreen({
 }: GenerationLoadingScreenProps) {
   const { projectId } = route.params;
   const { setDesign } = useCurrentDesign();
-
+  const { draft, resetDraft } = useCurrentProject();
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">("ai");
   const [creditsMessage, setCreditsMessage] = useState<string | null>(null);
@@ -52,6 +50,14 @@ export default function GenerationLoadingScreen({
   const runGeneration = async () => {
     setErrorVisible(false);
     setCreditsMessage(null);
+
+    if (!draft.clientName || !draft.material) {
+      // shouldn't happen — SpaceInputScreen guards this before a project can even be created
+      setErrorType("server");
+      setErrorVisible(true);
+      return;
+    }
+
     try {
       let designId = designIdRef.current;
       if (!designId) {
@@ -75,7 +81,8 @@ export default function GenerationLoadingScreen({
       const { imageUrl } = await generateImage(projectId);
       const finalDesign = { ...design, imageUrl };
 
-      setDesign(finalDesign);
+      setDesign(finalDesign, draft.clientName, draft.material); // no fallback needed — guarded above
+      resetDraft();
 
       navigation.reset({
         index: 1,
@@ -85,6 +92,7 @@ export default function GenerationLoadingScreen({
         ],
       });
     } catch (err) {
+      console.log(err);
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
         setCreditsMessage(creditsMsg);

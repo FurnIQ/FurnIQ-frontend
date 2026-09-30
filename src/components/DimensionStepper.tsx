@@ -16,6 +16,11 @@ type DimensionStepperProps = {
   onErrorChange?: (hasError: boolean) => void;
 };
 
+const decimalsOf = (n: number) => {
+  const s = String(n);
+  return s.includes(".") ? s.split(".")[1].length : 0;
+};
+
 export default function DimensionStepper({
   label,
   value,
@@ -26,13 +31,31 @@ export default function DimensionStepper({
   onChange,
   onErrorChange,
 }: DimensionStepperProps) {
-  const [inputText, setInputText] = useState(String(value));
+  // mm is always whole numbers; ft allows up to 2 decimals (or finer if the step is)
+  const decimals = unit === "mm" ? 0 : Math.max(2, decimalsOf(step));
+  const roundToStep = (n: number) => Number(n.toFixed(decimals));
+  const toDisplay = (n: number) => (n === 0 ? "" : String(roundToStep(n)));
+
+  const [inputText, setInputText] = useState(toDisplay(value));
   const [error, setError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     onErrorChange?.(!!error);
   }, [error]);
+
+  // clean up incoming values that have too many decimals (e.g. ft -> mm gives 304.8)
+  useEffect(() => {
+    const rounded = roundToStep(value);
+    if (rounded !== value) onChange(rounded);
+  }, [value, unit]);
+
+  // keep the text in sync when the parent changes the value (e.g. reset to 0)
+  useEffect(() => {
+    if (parseFloat(inputText) !== value && !(inputText === "" && value === 0)) {
+      setInputText(toDisplay(value));
+    }
+  }, [value]);
 
   const validate = (n: number): string | null => {
     if (min !== undefined && n < min)
@@ -42,11 +65,15 @@ export default function DimensionStepper({
     return null;
   };
 
-  const handleTextChange = (text: string) => {
+  const handleTextChange = (raw: string) => {
+    const text = unit === "mm" ? raw.replace(/[^0-9]/g, "") : raw;
     setInputText(text);
     const parsed = parseFloat(text);
-    if (isNaN(parsed)) return;
-
+    if (isNaN(parsed)) {
+      setError(null);
+      onChange(0);
+      return;
+    }
     const validationError = validate(parsed);
     setError(validationError);
     if (!validationError) {
@@ -56,7 +83,7 @@ export default function DimensionStepper({
 
   // incrementing only ever blocked by the upper bound — walking up from below min is fine, expected
   const handleIncrement = () => {
-    const next = value + step;
+    const next = roundToStep(value + step);
     if (max !== undefined && next > max) {
       setError(`Max ${max}${unit} for this furniture type`);
       return;
@@ -68,7 +95,7 @@ export default function DimensionStepper({
 
   // decrementing only ever blocked by the lower bound — walking down from above max is fine, expected
   const handleDecrement = () => {
-    const next = value - step;
+    const next = roundToStep(value - step);
     if (min !== undefined && next < min) {
       setError(`Min ${min}${unit} for this furniture type`);
       return;
@@ -117,7 +144,9 @@ export default function DimensionStepper({
               onChangeText={handleTextChange}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              keyboardType="numeric"
+              keyboardType={unit === "mm" ? "number-pad" : "decimal-pad"}
+              placeholder="-"
+              placeholderTextColor={COLORS.text.light.muted}
             />
             <Text style={styles.unit}>{unit}</Text>
           </View>

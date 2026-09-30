@@ -5,8 +5,7 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  TouchableWithoutFeedback,
-  Keyboard,
+  ScrollView,
   ActivityIndicator,
 } from "react-native";
 import BackHeader from "../../components/BackHeader";
@@ -119,7 +118,6 @@ export default function SpaceInputScreen({
         roomDepth: depthCm,
       });
 
-      resetDraft();
       navigation.navigate("GenerationLoading", { projectId: project.id });
     } catch (err) {
       setErrorTypeState(getErrorType(err));
@@ -146,114 +144,116 @@ export default function SpaceInputScreen({
   }
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.container}>
-        <BackHeader
-          label="Furniture type"
-          onPress={() => navigation.goBack()}
-        />
-        <RulerDivider />
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+      showsVerticalScrollIndicator={false}
+    >
+      <BackHeader label="Furniture type" onPress={() => navigation.goBack()} />
+      <RulerDivider />
 
-        <View style={styles.headerRow}>
-          <Text style={styles.eyebrow}>STEP 2 OF 2</Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.eyebrow}>STEP 2 OF 2</Text>
 
-          <View style={styles.headerBottomGroup}>
-            <Text style={styles.headline}>Tell me{"\n"}the space</Text>
+        <View style={styles.headerBottomGroup}>
+          <Text style={styles.headline}>Tell me{"\n"}the space</Text>
 
-            <View style={styles.unitToggle}>
-              <Pressable
-                onPress={() => setUnit("mm")}
+          <View style={styles.unitToggle}>
+            <Pressable
+              onPress={() => setUnit("mm")}
+              style={[
+                styles.unitOption,
+                unit === "mm" && styles.unitOptionActive,
+              ]}
+            >
+              <Text
                 style={[
-                  styles.unitOption,
-                  unit === "mm" && styles.unitOptionActive,
+                  styles.unitText,
+                  unit === "mm" && styles.unitTextActive,
                 ]}
               >
-                <Text
-                  style={[
-                    styles.unitText,
-                    unit === "mm" && styles.unitTextActive,
-                  ]}
-                >
-                  mm
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={() => setUnit("ft")}
+                mm
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setUnit("ft")}
+              style={[
+                styles.unitOption,
+                unit === "ft" && styles.unitOptionActive,
+              ]}
+            >
+              <Text
                 style={[
-                  styles.unitOption,
-                  unit === "ft" && styles.unitOptionActive,
+                  styles.unitText,
+                  unit === "ft" && styles.unitTextActive,
                 ]}
               >
-                <Text
-                  style={[
-                    styles.unitText,
-                    unit === "ft" && styles.unitTextActive,
-                  ]}
-                >
-                  ft
-                </Text>
-              </Pressable>
-            </View>
+                ft
+              </Text>
+            </Pressable>
           </View>
         </View>
+      </View>
 
-        {/* 3D wireframe cube visual — placeholder until Phase 3's real build */}
-        <View style={styles.cubePlaceholder}>
-          <Text style={styles.cubePlaceholderText}>3D preview coming soon</Text>
-        </View>
+      {/* 3D wireframe cube visual — placeholder until Phase 3's real build */}
+      <View style={styles.cubePlaceholder}>
+        <Text style={styles.cubePlaceholderText}>3D preview coming soon</Text>
+      </View>
 
-        <View style={styles.dimensionsCard}>
-          <DimensionStepper
-            label="DEPTH"
-            value={toDisplay(depthCm)}
-            unit={unit}
-            step={stepForUnit}
-            min={selectedType ? toDisplay(selectedType.minDepth) : undefined}
-            max={selectedType ? toDisplay(selectedType.maxDepth) : undefined}
-            onChange={(val) => setDepthCm(fromDisplay(val))}
-            onErrorChange={setDepthError}
-          />
-          <DimensionStepper
-            label="WIDTH"
-            value={toDisplay(widthCm)}
-            unit={unit}
-            step={stepForUnit}
-            min={selectedType ? toDisplay(selectedType.minWidth) : undefined}
-            max={selectedType ? toDisplay(selectedType.maxWidth) : undefined}
-            onChange={(val) => setWidthCm(fromDisplay(val))}
-            onErrorChange={setWidthError}
-          />
-          <DimensionStepper
-            label="HEIGHT"
-            value={toDisplay(heightCm)}
-            unit={unit}
-            step={stepForUnit}
-            min={selectedType ? toDisplay(selectedType.minHeight) : undefined}
-            max={selectedType ? toDisplay(selectedType.maxHeight) : undefined}
-            onChange={(val) => setHeightCm(fromDisplay(val))}
-            onErrorChange={setHeightError}
-          />
-        </View>
-
-        {/* "Add a room photo" — hidden/disabled for V1, backend not built yet */}
-
-        <View style={styles.emptySpace} />
-        <View style={{ width: "100%" }}>
-          <PrimaryButton
-            label="Generate Design"
-            onPress={handleGenerateDesign}
-            disabled={!dimensionsValid}
-            loading={submitting}
-          />
-        </View>
-        <ErrorCard
-          visible={errorVisible}
-          type={errorType}
-          onRetry={handleRetry}
-          onDismiss={() => setErrorVisible(false)}
+      <View style={styles.dimensionsCard}>
+        <DimensionStepper
+          label="DEPTH"
+          value={toDisplay(depthCm)}
+          unit={unit}
+          step={stepForUnit}
+          min={selectedType ? toDisplay(selectedType.minDepth) : undefined}
+          max={selectedType ? toDisplay(selectedType.maxDepth) : undefined}
+          onChange={(val) => setDepthCm(fromDisplay(val))}
+          onErrorChange={setDepthError}
+        />
+        <DimensionStepper
+          label="WIDTH"
+          value={toDisplay(widthCm)}
+          unit={unit}
+          step={stepForUnit}
+          min={selectedType ? toDisplay(selectedType.minWidth) : undefined}
+          max={selectedType ? toDisplay(selectedType.maxWidth) : undefined}
+          onChange={(val) => setWidthCm(fromDisplay(val))}
+          onErrorChange={setWidthError}
+        />
+        <DimensionStepper
+          label="HEIGHT"
+          value={toDisplay(heightCm)}
+          unit={unit}
+          step={stepForUnit}
+          min={selectedType ? toDisplay(selectedType.minHeight) : undefined}
+          max={selectedType ? toDisplay(selectedType.maxHeight) : undefined}
+          onChange={(val) => setHeightCm(fromDisplay(val))}
+          onErrorChange={setHeightError}
         />
       </View>
-    </TouchableWithoutFeedback>
+
+      {/* "Add a room photo" — hidden/disabled for V1, backend not built yet */}
+
+      <View style={styles.emptySpace} />
+      <View style={{ width: "100%" }}>
+        <PrimaryButton
+          label="Generate Design"
+          onPress={handleGenerateDesign}
+          disabled={!dimensionsValid}
+          loading={submitting}
+        />
+      </View>
+      <ErrorCard
+        visible={errorVisible}
+        type={errorType}
+        onRetry={handleRetry}
+        onDismiss={() => setErrorVisible(false)}
+      />
+    </ScrollView>
   );
 }
 
@@ -265,6 +265,16 @@ const styles = StyleSheet.create({
     paddingVertical: scale(56),
     gap: scale(24),
     backgroundColor: COLORS.brand.surface.light[50],
+  },
+  scroll: {
+    flex: 1,
+    backgroundColor: COLORS.brand.surface.light[50],
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: scale(28),
+    paddingVertical: scale(56),
+    gap: scale(24),
   },
   loadingContainer: { alignItems: "center", justifyContent: "center" },
   headerRow: { width: "100%", gap: scale(4) },

@@ -2,15 +2,17 @@ import { View, Pressable, Text, StyleSheet } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { scale } from "../utils/responsive";
 import { COLORS, FONTS } from "../theme";
+import { StyleProp, ViewStyle } from "react-native";
 
 type BackHeaderProps = {
   label: string;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function BackHeader({ label, onPress }: BackHeaderProps) {
+export default function BackHeader({ label, onPress, style }: BackHeaderProps) {
   return (
-    <View style={styles.fullWidthWrapper}>
+    <View style={[styles.fullWidthWrapper, style]}>
       <Pressable style={styles.container} onPress={onPress}>
         <Svg
           width={scale(18)}
@@ -31,8 +33,16 @@ export default function BackHeader({ label, onPress }: BackHeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  fullWidthWrapper: { width: "100%" },
-  container: { gap: scale(8), flexDirection: "row", alignItems: "center" },
+  fullWidthWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  container: {
+    gap: scale(8),
+    flexDirection: "row",
+    alignItems: "center",
+    width: "auto",
+  },
   label: {
     fontFamily: FONTS.inter.regular,
     fontSize: scale(14),

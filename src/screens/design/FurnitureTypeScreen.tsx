@@ -89,7 +89,7 @@ export default function FurnitureTypeScreen({
 
   const handleConfirm = () => {
     setConfirmVisible(false);
-    console.log(draft);
+    // console.log(draft);
     navigation.navigate("SpaceInput");
   };
 

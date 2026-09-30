@@ -9,7 +9,7 @@ export async function getProjects(): Promise<Project[]> {
 
 export async function getProject(id: string): Promise<Project> {
   const res = await api.get(`/projects/${id}`);
-  return res.data;
+  return res.data.project;
 }
 
 export type CreateProjectPayload = {
@@ -28,8 +28,4 @@ export async function createProject(
   const res = await api.post("/projects", payload);
   // console.log("raw createProject response:", res.data); // temporary
   return res.data.project;
-}
-export async function deleteProject(id: string) {
-  const res = await api.post(`/project/${id}/delete`);
-  return res.data;
 }

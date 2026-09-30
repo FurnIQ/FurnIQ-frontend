@@ -18,6 +18,7 @@ type Props = {
   labelColor?: string;
   borderColor?: string;
   fontFamily?: string;
+  multiline?: boolean;
 };
 
 export default function UnderlineInput({
@@ -33,6 +34,7 @@ export default function UnderlineInput({
   labelColor = COLORS.text.light.secondary,
   borderColor = COLORS.neutrals[300],
   fontFamily = FONTS.fraunces.regularItalic,
+  multiline = false,
 }: Props) {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -65,6 +67,8 @@ export default function UnderlineInput({
           secureTextEntry={secureTextEntry && !isVisible}
           keyboardType={keyboardType}
           autoCapitalize="none"
+          multiline={multiline}
+          textAlignVertical="top"
         />
         <Svg width="100%" height={scale(11)} viewBox="0 0 356 11" fill="none">
           <Path

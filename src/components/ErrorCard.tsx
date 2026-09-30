@@ -70,11 +70,10 @@ export default function ErrorCard({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    // Warm dark-brown scrim instead of flat black — keeps the dim
-    // consistent with the app's palette rather than a generic modal fade.
-    // Swap for a matching theme token if one already exists (e.g. an
-    // ink/900 color at reduced opacity).
-    backgroundColor: "rgba(31,22,13,0.55)",
+    // Warm dark-brown scrim instead of flat black — surface.dark[700] at
+    // ~55% opacity, same 8-digit-hex-with-alpha pattern your text.dark
+    // colors already use.
+    backgroundColor: COLORS.brand.surface.dark[700] + "8C",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: scale(28),
