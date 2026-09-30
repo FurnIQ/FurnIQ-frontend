@@ -6,7 +6,6 @@ import RulerDivider from "../../components/RulerDivider";
 import PrimaryButton from "../../components/PrimaryButton";
 import TertiaryButton from "../../components/TertiaryButton";
 import { useCurrentDesign } from "../../store/currentDesignStore";
-import { useCurrentProject } from "../../store/currentProjectStore";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
@@ -24,8 +23,7 @@ export default function ConfirmDesignScreen({
   route,
 }: ConfirmDesignScreenProps) {
   const { projectId } = route.params;
-  const { design } = useCurrentDesign();
-  const { draft } = useCurrentProject(); // NOTE: draft was already reset back in SpaceInputScreen — clientName/name won't be here, see flag below
+  const { design, clientName, material } = useCurrentDesign();
 
   if (!design) {
     return (
@@ -71,6 +69,7 @@ export default function ConfirmDesignScreen({
         <View style={styles.detailsCard}>
           <View style={{ gap: scale(4) }}>
             <Text style={styles.furnitureType}>{design.furnitureType}</Text>
+            <Text style={styles.clientNameText}>{clientName}</Text>
           </View>
           <View style={{ gap: scale(8) }}>
             <View style={styles.detailRow}>
@@ -89,9 +88,7 @@ export default function ConfirmDesignScreen({
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Material</Text>
-              <Text style={styles.detailValue}>
-                {/* project.material — see flag below */}
-              </Text>
+              <Text style={styles.detailValue}>{material}</Text>
             </View>
           </View>
         </View>
@@ -175,6 +172,11 @@ const styles = StyleSheet.create({
     borderColor: COLORS.neutrals[300],
   },
   furnitureType: { fontFamily: FONTS.fraunces.semiBold, fontSize: scale(18) },
+  clientNameText: {
+    fontFamily: FONTS.inter.regular,
+    fontSize: scale(13),
+    color: COLORS.text.light.muted,
+  },
   detailRow: { gap: scale(2) },
   detailLabel: {
     fontFamily: FONTS.inter.regular,
