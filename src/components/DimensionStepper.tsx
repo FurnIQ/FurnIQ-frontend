@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   stepperIconActive: { color: COLORS.text.dark.primary },
   inputBlock: { flex: 1, gap: scale(0) },
   inputRow: {
-    width: "100%",
+    width: "90%",
     flexDirection: "row",
     alignItems: "baseline",
     // justifyContent: "space-between",
