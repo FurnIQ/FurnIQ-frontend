@@ -32,8 +32,8 @@ export default function CategoryCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: scale(108),
-    height: scale(104.52),
+    width: "30%",
+    // height: scale(104.52),
     backgroundColor: COLORS.neutrals[100],
     borderColor: COLORS.neutrals[300],
     borderWidth: 0.8,
@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(12),
     alignItems: "center",
     justifyContent: "space-between",
+    aspectRatio: 1.0333,
   },
   cardSelected: {
     backgroundColor: COLORS.brand.primaryAccent[900],
