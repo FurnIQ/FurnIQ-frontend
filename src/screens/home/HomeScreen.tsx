@@ -162,6 +162,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         ) : (
           <FlatList
             style={styles.projectsContainer}
+            showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => (
               <View style={{ height: scale(16) }} />
             )}
