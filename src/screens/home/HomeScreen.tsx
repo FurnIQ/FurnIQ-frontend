@@ -1,5 +1,12 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  RefreshControl,
+} from "react-native";
 import RulerDivider from "../../components/RulerDivider";
 import JobTicketCard from "../../components/JobTicketCard";
 import EmptyProjectsState from "../../components/EmptyProjectsState";
@@ -47,6 +54,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">(
     "server",
   );
+  const [refreshing, setRefreshing] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -94,8 +102,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   //   setLoading(false);
   // }, []);
 
-  const loadProjects = useCallback(async () => {
-    setLoading(true);
+  const loadProjects = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
     try {
       const data = await getProjects();
       // console.log(data[0]); //rem
@@ -106,6 +115,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       setErrorVisible(true);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -163,6 +173,13 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           <FlatList
             style={styles.projectsContainer}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => loadProjects(true)}
+                // tintColor (iOS) / colors (Android) — yours
+              />
+            }
             ItemSeparatorComponent={() => (
               <View style={{ height: scale(16) }} />
             )}
