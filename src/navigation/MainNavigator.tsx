@@ -7,8 +7,10 @@ import GenerationLoadingScreen from "../screens/design/GenerationLoadingScreen";
 import DesignPreviewScreen from "../screens/design/DesignPreviewScreen";
 import EditDesignScreen from "../screens/design/EditDesignScreen";
 import ConfirmDesignScreen from "../screens/design/ConfirmDesignScreen";
+import MaterialBreakdownScreen from "../screens/materials/MaterialBreakdownScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ComponentJson } from "../types/design";
+import { MaterialBreakdown } from "../services/designService";
 
 export type MainStackParamList = {
   Home: undefined;
@@ -19,6 +21,7 @@ export type MainStackParamList = {
   DesignPreview: { projectId: string };
   EditDesign: { projectId: string };
   ConfirmDesign: { projectId: string };
+  MaterialBreakdown: { projectId: string; breakdown: MaterialBreakdown };
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -64,6 +67,11 @@ export default function MainNavigator() {
       <MainStack.Screen
         name="ConfirmDesign"
         component={ConfirmDesignScreen}
+        options={{ headerShown: false }}
+      />
+      <MainStack.Screen
+        name="MaterialBreakdown"
+        component={MaterialBreakdownScreen}
         options={{ headerShown: false }}
       />
     </MainStack.Navigator>
