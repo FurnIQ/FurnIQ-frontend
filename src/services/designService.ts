@@ -26,6 +26,16 @@ export type UndoEditResponse = {
   imageUrl: string;
   status: string;
 };
+export type MaterialBreakdown = Record<
+  string,
+  { boardsNeeded: number; totalArea: number }
+>;
+
+export type ConfirmDesignResponse = {
+  message: string;
+  breakdownId: string;
+  breakdown: MaterialBreakdown;
+};
 
 export async function generateDesign(
   projectId: string,
@@ -51,5 +61,12 @@ export async function applyEdit(
 
 export async function undoEdit(projectId: string): Promise<UndoEditResponse> {
   const res = await api.post(`/projects/${projectId}/undo`);
+  return res.data;
+}
+
+export async function confirmDesign(
+  projectId: string,
+): Promise<ConfirmDesignResponse> {
+  const res = await api.post(`/projects/${projectId}/confirm`);
   return res.data;
 }

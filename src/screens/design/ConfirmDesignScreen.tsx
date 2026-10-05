@@ -1,11 +1,17 @@
 // screens/design/ConfirmDesignScreen.tsx
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
 import PrimaryButton from "../../components/PrimaryButton";
 import TertiaryButton from "../../components/TertiaryButton";
+import ErrorCard from "../../components/ErrorCard";
 import { useCurrentDesign } from "../../store/currentDesignStore";
+import { confirmDesign } from "../../services/designService";
+import {
+  getErrorType,
+  getInsufficientCreditsMessage,
+} from "../../services/api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
@@ -25,6 +31,11 @@ export default function ConfirmDesignScreen({
   const { projectId } = route.params;
   const { design, clientName, material } = useCurrentDesign();
 
+  const [confirming, setConfirming] = useState(false);
+  const [errorType, setErrorType] = useState<
+    "network" | "server" | "ai" | null
+  >(null);
+
   if (!design) {
     return (
       <View style={styles.container}>
@@ -38,10 +49,31 @@ export default function ConfirmDesignScreen({
     0,
   );
 
-  const handleConfirm = () => {
-    // NOT wired to a real backend call yet — no confirm/lock-in endpoint exists in Wale's doc.
-    // Confirm with Wale before shipping: does this need POST /projects/:id/confirm, or a PATCH on the project?
-    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+  const handleConfirm = async () => {
+    if (confirming) return;
+    setErrorType(null);
+    setConfirming(true);
+    try {
+      const { breakdown } = await confirmDesign(projectId);
+      // reset (not navigate): back from the breakdown lands on Home, never back
+      // into Confirm, so the 5-credit call can't be fired twice from inside the flow
+      navigation.reset({
+        index: 1,
+        routes: [
+          { name: "Home" },
+          { name: "MaterialBreakdown", params: { projectId, breakdown } },
+        ],
+      });
+    } catch (err) {
+      const creditsMsg = getInsufficientCreditsMessage(err);
+      if (creditsMsg) {
+        // TODO(credits): fire Toast "insufficientCredits" once Toast is wired (dev build only)
+      } else {
+        setErrorType(getErrorType(err));
+      }
+    } finally {
+      setConfirming(false);
+    }
   };
 
   const handleGoBackAndEdit = () => {
@@ -73,11 +105,11 @@ export default function ConfirmDesignScreen({
           </View>
           <View style={{ gap: scale(8) }}>
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Room</Text>
+              <Text style={styles.detailLabel}>Size</Text>
               <Text style={styles.detailValue}>
                 {design.componentJson.totalWidth} ×{" "}
                 {design.componentJson.totalDepth} ×{" "}
-                {design.componentJson.totalHeight} mm
+                {design.componentJson.totalHeight} cm
               </Text>
             </View>
 
@@ -125,13 +157,25 @@ export default function ConfirmDesignScreen({
       <View style={styles.emptySpace} />
 
       <View style={{ width: "100%", gap: scale(16) }}>
-        <PrimaryButton label="Confirm Design" onPress={handleConfirm} />
+        <PrimaryButton
+          label="Confirm Design"
+          onPress={handleConfirm}
+          loading={confirming}
+          disabled={confirming}
+        />
 
         <TertiaryButton
           label="Go back and edit"
           onPress={handleGoBackAndEdit}
         />
       </View>
+
+      <ErrorCard
+        visible={errorType !== null}
+        type={errorType ?? "server"}
+        onRetry={handleConfirm}
+        onDismiss={() => setErrorType(null)}
+      />
     </View>
   );
 }
