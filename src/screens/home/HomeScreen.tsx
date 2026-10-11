@@ -1,4 +1,6 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useCurrentDesign } from "../../store/currentDesignStore";
+import { getMaterials } from "../../services/fileService";
 import {
   View,
   Text,
@@ -12,7 +14,7 @@ import JobTicketCard from "../../components/JobTicketCard";
 import EmptyProjectsState from "../../components/EmptyProjectsState";
 import ErrorCard from "../../components/ErrorCard";
 import { useAuth } from "../../store/authStore";
-import { getProjects } from "../../services/projectService";
+import { getProjects, getProject } from "../../services/projectService";
 import { Project } from "../../types/project";
 import WordMark from "../../components/WordMark";
 import { scale } from "../../utils/responsive";
@@ -55,6 +57,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     "server",
   );
   const [refreshing, setRefreshing] = useState(false);
+
+  const { setDesign } = useCurrentDesign();
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const lastTapRef = useRef<Project | null>(null);
 
   const handleLogout = async () => {
     await logout();
@@ -101,6 +107,50 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   //   ]);
   //   setLoading(false);
   // }, []);
+  const handleOpenProject = async (project: Project) => {
+    if (openingId) return;
+    lastTapRef.current = project;
+    setOpeningId(project.id);
+
+    try {
+      const [full, breakdown] = await Promise.all([
+        getProject(project.id),
+        getMaterials(project.id), // null = not confirmed yet
+      ]);
+
+      // the confirmed design if there is one, otherwise the newest
+      const design =
+        full.designs.find((d) => d.id === full.confirmedDesignId) ??
+        [...full.designs].sort((a, b) =>
+          b.createdAt.localeCompare(a.createdAt),
+        )[0];
+
+      // MaterialBreakdown needs componentJson only; Confirm also needs the image
+      if (!design?.componentJson || (!breakdown && !design.imageUrl)) {
+        // TODO: project never finished generating, so decide what this tap does
+        setErrorType("server");
+        setErrorVisible(true);
+        return;
+      }
+
+      setDesign(design, full.clientName, full.material);
+      lastTapRef.current = null;
+
+      if (breakdown) {
+        navigation.navigate("MaterialBreakdown", {
+          projectId: full.id,
+          breakdown,
+        });
+      } else {
+        navigation.navigate("ConfirmDesign", { projectId: full.id });
+      }
+    } catch (err) {
+      setErrorType(getErrorType(err));
+      setErrorVisible(true);
+    } finally {
+      setOpeningId(null);
+    }
+  };
 
   const loadProjects = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -194,6 +244,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 category={item.furnitureType}
                 status={item.status}
                 date={item.createdAt}
+                onPress={() => handleOpenProject(item)}
+                disabled={openingId !== null}
+                loading={openingId === item.id}
               />
             )}
           />
@@ -223,9 +276,13 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         type={errorType}
         onRetry={() => {
           setErrorVisible(false);
-          loadProjects();
+          if (lastTapRef.current) handleOpenProject(lastTapRef.current);
+          else loadProjects();
         }}
-        onDismiss={() => setErrorVisible(false)}
+        onDismiss={() => {
+          setErrorVisible(false);
+          lastTapRef.current = null;
+        }}
       />
     </View>
   );

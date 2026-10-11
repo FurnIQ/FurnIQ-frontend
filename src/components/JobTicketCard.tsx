@@ -17,6 +17,9 @@ type JobTicketCardProps = {
   category: string;
   status: "in_progress" | "confirmed" | "quoted";
   date: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
 };
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
@@ -34,11 +37,15 @@ export default function JobTicketCard({
   category, // "Kitchen"
   status,
   date,
+  onPress,
+  disabled,
+  loading,
 }: JobTicketCardProps) {
   const statusStyle = STATUS_CONFIG[status] ?? STATUS_CONFIG.quoted;
 
   return (
-    <TouchableOpacity style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress} disabled={disabled}>
+      {/* TODO(Phase 3): when `loading`, affect on the card */}
       <View style={styles.topWrapper}>
         <View style={styles.topRow}>
           <Text style={styles.id}>#{id}</Text>

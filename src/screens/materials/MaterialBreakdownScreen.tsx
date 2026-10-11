@@ -70,24 +70,24 @@ export default function MaterialBreakdownScreen({
         </View>
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={[styles.headerCell, styles.colComponent]}>
-              COMPONENT
-            </Text>
-            <Text style={[styles.headerCell, styles.colDimensions]}>
-              DIMENSIONS
-            </Text>
-            <Text style={[styles.headerCell, styles.colQty, styles.alignRight]}>
-              QTY
-            </Text>
-          </View>
+      <View style={styles.table}>
+        <View style={styles.tableHeader}>
+          <Text style={[styles.headerCell, styles.colComponent]}>
+            COMPONENT
+          </Text>
+          <Text style={[styles.headerCell, styles.colDimensions]}>
+            DIMENSIONS
+          </Text>
+          <Text style={[styles.headerCell, styles.colQty, styles.alignRight]}>
+            QTY
+          </Text>
+        </View>
 
+        <ScrollView
+          style={styles.rowsScroll}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
           {components.map((c, i) => (
             <View
               key={c.id}
@@ -108,13 +108,15 @@ export default function MaterialBreakdownScreen({
               </Text>
             </View>
           ))}
+        </ScrollView>
 
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total panels · {materialName}</Text>
-            <Text style={styles.totalValue}>{totalPanels} pcs</Text>
-          </View>
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Total panels · {materialName}</Text>
+          <Text style={styles.totalValue}>{totalPanels} pcs</Text>
         </View>
-      </ScrollView>
+      </View>
+
+      <View style={styles.emptySpace} />
 
       <View style={{ width: "100%", gap: scale(16) }}>
         <PrimaryButton label="Proceed to costs" onPress={handleProceed} />
@@ -166,13 +168,14 @@ const styles = StyleSheet.create({
     letterSpacing: scale(1),
     color: COLORS.text.dark.secondary,
   },
-  scroll: { flex: 1 },
   table: {
+    flexShrink: 1,
     borderWidth: 1,
     borderColor: COLORS.neutrals[300],
     borderRadius: scale(8),
     overflow: "hidden",
   },
+  rowsScroll: { flexGrow: 0 },
   tableHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -238,4 +241,5 @@ const styles = StyleSheet.create({
     fontSize: scale(22),
     color: COLORS.text.light.primary,
   },
+  emptySpace: { flex: 1 },
 });
