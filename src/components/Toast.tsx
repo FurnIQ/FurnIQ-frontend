@@ -255,7 +255,10 @@ export default function Toast({
   ).current;
 
   const cardStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }, { scale: scaleV.value }],
+    transform: [
+      { translateY: translateY.value },
+      { scale: scaleV.value },
+    ] as const,
     opacity: opacity.value,
   }));
   const glowStyle = useAnimatedStyle(() => ({
