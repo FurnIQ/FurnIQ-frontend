@@ -117,7 +117,6 @@ export default function SpaceInputScreen({
         roomHeight: heightCm,
         roomDepth: depthCm,
       });
-
       navigation.navigate("GenerationLoading", { projectId: project.id });
     } catch (err) {
       setErrorTypeState(getErrorType(err));
