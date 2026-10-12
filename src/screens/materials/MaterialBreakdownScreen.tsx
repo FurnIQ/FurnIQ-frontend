@@ -26,6 +26,7 @@ export default function MaterialBreakdownScreen({
 }: MaterialBreakdownScreenProps) {
   const { breakdown } = route.params;
   const { design } = useCurrentDesign();
+  const { projectId } = route.params;
 
   if (!design) {
     return (
@@ -44,7 +45,7 @@ export default function MaterialBreakdownScreen({
   const totalPanels = components.reduce((sum, c) => sum + c.qty, 0);
 
   const handleProceed = () => {
-    // TODO(phase4): navigate to the cost estimate screen once it exists
+    navigation.navigate("CostEstimator", { projectId, breakdown });
   };
 
   const handleBack = () => {

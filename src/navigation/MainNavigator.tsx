@@ -11,6 +11,7 @@ import MaterialBreakdownScreen from "../screens/materials/MaterialBreakdownScree
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ComponentJson } from "../types/design";
 import { MaterialBreakdown } from "../services/designService";
+import CostEstimatorScreen from "../screens/costs/CostEstimatorScreen";
 
 export type MainStackParamList = {
   Home: undefined;
@@ -22,6 +23,7 @@ export type MainStackParamList = {
   EditDesign: { projectId: string };
   ConfirmDesign: { projectId: string };
   MaterialBreakdown: { projectId: string; breakdown: MaterialBreakdown };
+  CostEstimator: { projectId: string; breakdown: MaterialBreakdown };
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -72,6 +74,11 @@ export default function MainNavigator() {
       <MainStack.Screen
         name="MaterialBreakdown"
         component={MaterialBreakdownScreen}
+        options={{ headerShown: false }}
+      />
+      <MainStack.Screen
+        name="CostEstimator"
+        component={CostEstimatorScreen}
         options={{ headerShown: false }}
       />
     </MainStack.Navigator>
