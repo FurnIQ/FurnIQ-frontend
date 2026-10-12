@@ -1,13 +1,20 @@
 // components/AccordionCard.tsx
-import React, { ReactNode } from "react";
+import React, { ReactNode, useEffect } from "react";
 import {
-  View,
   Text,
   Pressable,
   StyleSheet,
   StyleProp,
   ViewStyle,
 } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { scale } from "../utils/responsive";
 import { COLORS, FONTS } from "../theme";
@@ -22,15 +29,10 @@ type AccordionCardProps = {
   bodyStyle?: StyleProp<ViewStyle>; // override body padding (e.g. Materials' full-width subtotal strip)
 };
 
+// Pure SVG now; the flip is done by rotating the wrapper in AccordionCard.
 function Chevron({ expanded }: { expanded: boolean }) {
   return (
-    <Svg
-      width={scale(14)}
-      height={scale(8)}
-      viewBox="0 0 14 8"
-      fill="none"
-      style={expanded ? { transform: [{ scaleY: -1 }] } : undefined}
-    >
+    <Svg width={scale(14)} height={scale(8)} viewBox="0 0 14 8" fill="none">
       <Path
         d="M1 1L7 7L13 1"
         stroke={expanded ? COLORS.neutrals[300] : COLORS.neutrals[500]}
@@ -51,8 +53,24 @@ export default function AccordionCard({
   children,
   bodyStyle,
 }: AccordionCardProps) {
+  // starts at the right angle, so a card that mounts open doesn't spin
+  const rotation = useSharedValue(expanded ? 180 : 0);
+
+  useEffect(() => {
+    rotation.value = withTiming(expanded ? 180 : 0, { duration: 200 });
+  }, [expanded]);
+
+  const chevronStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
+
   return (
-    <View style={[styles.card, expanded && styles.cardExpanded]}>
+    // layout: when this card's height changes, it animates, and so do the
+    // cards below it (they all carry the same layout transition)
+    <Animated.View
+      layout={LinearTransition.duration(220)}
+      style={[styles.card, expanded && styles.cardExpanded]}
+    >
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
@@ -71,11 +89,21 @@ export default function AccordionCard({
         <Text style={styles.value} numberOfLines={1}>
           {value}
         </Text>
-        <Chevron expanded={expanded} />
+        <Animated.View style={chevronStyle}>
+          <Chevron expanded={expanded} />
+        </Animated.View>
       </Pressable>
 
-      {expanded && <View style={[styles.body, bodyStyle]}>{children}</View>}
-    </View>
+      {expanded && (
+        <Animated.View
+          entering={FadeIn.duration(180)}
+          exiting={FadeOut.duration(100)}
+          style={[styles.body, bodyStyle]}
+        >
+          {children}
+        </Animated.View>
+      )}
+    </Animated.View>
   );
 }
 

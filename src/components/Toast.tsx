@@ -22,7 +22,11 @@ export type ToastType =
   | "editApplied"
   | "editUndone"
   | "creditsAdded"
-  | "insufficientCredits";
+  | "insufficientCredits"
+  | "imageGenerated"
+  | "designConfirmed"
+  | "quoteGenerated"
+  | "topupSubmitted";
 
 type Tier = "neutral" | "positive" | "blocking";
 type IconName = "check" | "undo" | "coin" | "alert";
@@ -30,12 +34,14 @@ type IconName = "check" | "undo" | "coin" | "alert";
 type ToastProps = {
   visible: boolean;
   type: ToastType;
-  /** Credits deducted (editApplied) or added (creditsAdded). Unused otherwise. */
+  /** Credits deducted (editApplied, imageGenerated, designConfirmed, quoteGenerated) or added (creditsAdded). Unused otherwise. */
   amount?: number;
   /** Auto-dismiss delay in ms. */
   duration?: number;
   /** Distance from the top of the screen — set this under your own header/safe-area. */
   topOffset?: number;
+  /** Bump this to replay the toast when the same type fires twice in a row. ToastProvider does it. */
+  showId?: number;
   onDismiss: () => void;
   /** Optional — wire to expo-haptics, react-native-haptic-feedback, or leave unset. */
   onHaptic?: (style: "light" | "success") => void;
@@ -46,6 +52,18 @@ const META: Record<ToastType, { tier: Tier; icon: IconName }> = {
   editUndone: { tier: "neutral", icon: "undo" },
   creditsAdded: { tier: "positive", icon: "coin" },
   insufficientCredits: { tier: "blocking", icon: "alert" },
+  imageGenerated: { tier: "neutral", icon: "check" },
+  designConfirmed: { tier: "neutral", icon: "check" },
+  quoteGenerated: { tier: "neutral", icon: "check" },
+  topupSubmitted: { tier: "neutral", icon: "check" },
+};
+
+// Toasts that report credits spent: "<label> · −N credits". One rendering path for all of them.
+const SPENT_LABELS: Partial<Record<ToastType, string>> = {
+  editApplied: "Edit applied",
+  imageGenerated: "New image ready",
+  designConfirmed: "Design confirmed",
+  quoteGenerated: "Quote ready",
 };
 
 // Positive gets the most overshoot — the "big hit." Blocking gets the least,
@@ -149,10 +167,12 @@ export default function Toast({
   amount,
   duration = 3000,
   topOffset = scale(14),
+  showId,
   onDismiss,
   onHaptic,
 }: ToastProps) {
   const meta = META[type];
+  const spentLabel = SPENT_LABELS[type];
   const [mounted, setMounted] = useState(visible);
   const [countActive, setCountActive] = useState(false);
   const countValue = useCountUp(amount ?? 0, countActive);
@@ -229,7 +249,7 @@ export default function Toast({
 
     return clearTimer;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, type, amount]);
+  }, [visible, type, amount, showId]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -291,6 +311,8 @@ export default function Toast({
     <View style={[styles.wrapper, { top: topOffset }]} pointerEvents="box-none">
       <Animated.View
         style={[styles.toast, cardStyle]}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
         {...panResponder.panHandlers}
       >
         {meta.tier === "positive" && (
@@ -304,16 +326,16 @@ export default function Toast({
         </View>
 
         <Text style={styles.message}>
-          {type === "editApplied" &&
+          {spentLabel &&
             (amount != null ? (
               <>
-                Edit applied{" "}
+                {spentLabel}{" "}
                 <Text style={[styles.amount, { color: amountColor }]}>
                   · −{amount} credits
                 </Text>
               </>
             ) : (
-              "Edit applied"
+              spentLabel
             ))}
           {type === "editUndone" && "Edit undone"}
           {type === "creditsAdded" && (
@@ -325,6 +347,8 @@ export default function Toast({
             </>
           )}
           {type === "insufficientCredits" && "Not enough credits for this one."}
+          {type === "topupSubmitted" &&
+            "Submitted. Credits will be added once confirmed."}
         </Text>
       </Animated.View>
     </View>
