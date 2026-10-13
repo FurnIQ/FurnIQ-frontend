@@ -33,6 +33,7 @@ import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
 import { ActivityIndicator } from "react-native";
+import { useToast } from "../../store/toastStore";
 
 type EditDesignScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "EditDesign">;
@@ -55,7 +56,7 @@ export default function EditDesignScreen({
   const [errorType, setErrorTypeState] = useState<"network" | "server" | "ai">(
     "ai",
   );
-  const [creditsMessage, setCreditsMessage] = useState<string | null>(null);
+  const { show } = useToast();
 
   if (!design || !clientName || !material) {
     return (
@@ -68,11 +69,9 @@ export default function EditDesignScreen({
     if (!instruction.trim()) return;
 
     setApplying(true);
-    setCreditsMessage(null);
     setNothingToUndo(false);
     try {
       const result = await applyEdit(projectId, instruction);
-      console.log(JSON.stringify(result, null, 2));
 
       setDesign(
         { ...design, imageUrl: result.imageUrl },
@@ -80,10 +79,11 @@ export default function EditDesignScreen({
         material ?? "",
       );
       setInstruction("");
+      show("editApplied");
     } catch (err) {
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
-        setCreditsMessage(creditsMsg);
+        show("insufficientCredits");
         return;
       }
       setErrorTypeState(getErrorType(err));
@@ -103,6 +103,7 @@ export default function EditDesignScreen({
         clientName ?? "",
         material ?? "",
       );
+      show("editUndone");
     } catch (err: any) {
       if (err?.response?.status === 400) {
         setNothingToUndo(true);
@@ -235,13 +236,6 @@ export default function EditDesignScreen({
           <PrimaryButton label="This is it" onPress={handleThisIsIt} />
         </View>
       </View>
-
-      {creditsMessage && (
-        <View>
-          <Text>{creditsMessage}</Text>
-          {/* TODO(credits): insufficient-credits UI, deferred until Figma design exists */}
-        </View>
-      )}
 
       <ErrorCard
         visible={errorVisible}

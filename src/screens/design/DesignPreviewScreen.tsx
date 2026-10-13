@@ -124,8 +124,6 @@ export default function DesignPreviewScreen({
           </View>
         </View>
       </View>
-
-      {/* TODO(credits): insufficient-credits UI, deferred until Figma design exists */}
     </View>
   );
 }

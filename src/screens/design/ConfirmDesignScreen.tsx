@@ -18,6 +18,7 @@ import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
+import { useToast } from "../../store/toastStore";
 
 type ConfirmDesignScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "ConfirmDesign">;
@@ -30,6 +31,7 @@ export default function ConfirmDesignScreen({
 }: ConfirmDesignScreenProps) {
   const { projectId } = route.params;
   const { design, clientName, material } = useCurrentDesign();
+  const { show } = useToast();
 
   const [confirming, setConfirming] = useState(false);
   const [errorType, setErrorType] = useState<
@@ -55,8 +57,7 @@ export default function ConfirmDesignScreen({
     setConfirming(true);
     try {
       const { breakdown } = await confirmDesign(projectId);
-      // reset (not navigate): back from the breakdown lands on Home, never back
-      // into Confirm, so the 5-credit call can't be fired twice from inside the flow
+      show("designConfirmed");
       navigation.reset({
         index: 1,
         routes: [
@@ -67,7 +68,7 @@ export default function ConfirmDesignScreen({
     } catch (err) {
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
-        // TODO(credits): fire Toast "insufficientCredits" once Toast is wired (dev build only)
+        show("insufficientCredits");
       } else {
         setErrorType(getErrorType(err));
       }

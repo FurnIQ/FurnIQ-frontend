@@ -31,6 +31,7 @@ import {
   getErrorType,
   getInsufficientCreditsMessage,
 } from "../../services/api";
+import { useToast } from "../../store/toastStore";
 
 type CostEstimatorScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "CostEstimator">;
@@ -45,6 +46,7 @@ export default function CostEstimatorScreen({
 }: CostEstimatorScreenProps) {
   const { projectId, breakdown } = route.params;
   const { design, clientName } = useCurrentDesign();
+  const { show } = useToast();
   const { user } = useAuth();
 
   // one card open at a time; null = all collapsed
@@ -181,11 +183,12 @@ export default function CostEstimatorScreen({
       // TODO(deliverables): reset to [Home, Deliverables { projectId, estimate }] once that
       // screen exists. Reset (not navigate) so back never lands here and re-runs the paid call.
       // Until then, Home so the paid call can't be fired twice from this screen.
+      show("quoteGenerated");
       navigation.reset({ index: 0, routes: [{ name: "Home" }] });
     } catch (err) {
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
-        // TODO(credits): fire Toast "insufficientCredits"
+        show("insufficientCredits");
       } else {
         setErrorType(getErrorType(err));
         setErrorVisible(true);
