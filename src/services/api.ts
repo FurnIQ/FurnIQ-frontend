@@ -2,7 +2,7 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_URL = "https://furniq-backend-clmr.onrender.com/api";
+export const API_URL = "https://furniq-backend-clmr.onrender.com/api";
 
 export const api = axios.create({ baseURL: API_URL });
 
