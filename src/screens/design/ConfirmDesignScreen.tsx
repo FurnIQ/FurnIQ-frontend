@@ -7,7 +7,7 @@ import PrimaryButton from "../../components/PrimaryButton";
 import TertiaryButton from "../../components/TertiaryButton";
 import ErrorCard from "../../components/ErrorCard";
 import { useCurrentDesign } from "../../store/currentDesignStore";
-import { confirmDesign } from "../../services/designService";
+import { confirmDesign } from "../../services/materialService";
 import {
   getErrorType,
   getInsufficientCreditsMessage,

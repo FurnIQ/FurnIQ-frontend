@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useCurrentDesign } from "../../store/currentDesignStore";
-import { getMaterials } from "../../services/fileService";
+import { getMaterials } from "../../services/materialService";
 import {
   View,
   Text,

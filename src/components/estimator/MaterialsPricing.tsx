@@ -5,7 +5,7 @@ import NumberField from "../NumberField";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import { formatNumber } from "../../utils/format";
-import { MaterialBreakdown } from "../../services/designService";
+import { MaterialBreakdown } from "../../services/materialService";
 import { calcMaterialCost } from "../../utils/computeQuote";
 
 // price per material, keyed the same as breakdown (e.g. { Formica: 8000 }), null = not entered yet

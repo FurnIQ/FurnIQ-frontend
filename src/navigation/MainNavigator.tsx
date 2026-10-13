@@ -10,7 +10,7 @@ import ConfirmDesignScreen from "../screens/design/ConfirmDesignScreen";
 import MaterialBreakdownScreen from "../screens/materials/MaterialBreakdownScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ComponentJson } from "../types/design";
-import { MaterialBreakdown } from "../services/designService";
+import { MaterialBreakdown } from "../services/materialService";
 import CostEstimatorScreen from "../screens/costs/CostEstimatorScreen";
 
 export type MainStackParamList = {
