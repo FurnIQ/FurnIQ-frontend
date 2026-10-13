@@ -39,6 +39,5 @@ export async function estimateProject(
   payload: EstimatePayload,
 ): Promise<EstimateResponse> {
   const res = await api.post(`/projects/${projectId}/estimate`, payload);
-  console.log(res.data);
   return res.data;
 }
