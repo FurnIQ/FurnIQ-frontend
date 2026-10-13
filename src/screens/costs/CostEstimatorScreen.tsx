@@ -1,6 +1,13 @@
 // screens/design/CostEstimatorScreen.tsx
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
 import PrimaryButton from "../../components/PrimaryButton";
@@ -276,12 +283,26 @@ export default function CostEstimatorScreen({
           clientName={clientName ?? ""}
           furnitureType={design.furnitureType}
         />
-        <PrimaryButton
-          label="Generate quote"
+        <Pressable
           onPress={handleGenerateQuote}
           disabled={!canGenerate || submitting}
-          loading={submitting}
-        />
+          accessibilityRole="button"
+          accessibilityState={{
+            disabled: !canGenerate || submitting,
+            busy: submitting,
+          }}
+          style={({ pressed }) => [
+            styles.generateBtn,
+            (!canGenerate || submitting) && styles.generateBtnDisabled,
+            pressed && styles.generateBtnPressed,
+          ]}
+        >
+          {submitting ? (
+            <ActivityIndicator color={COLORS.text.dark.primary} />
+          ) : (
+            <Text style={styles.generateBtnText}>Generate quote</Text>
+          )}
+        </Pressable>
       </View>
 
       <ErrorCard
@@ -312,4 +333,26 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   cards: { gap: scale(12) },
   bottom: { width: "100%", gap: scale(16) },
+  generateBtn: {
+    width: "100%",
+    paddingVertical: scale(20),
+    backgroundColor: COLORS.brand.primaryAccent[400],
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: scale(8),
+  },
+  generateBtnDisabled: {
+    opacity: 0.6,
+    backgroundColor: COLORS.brand.primaryAccent[600],
+  },
+  generateBtnPressed: {
+    opacity: 0.8,
+    backgroundColor: COLORS.brand.primaryAccent[500],
+  },
+  generateBtnText: {
+    fontFamily: FONTS.inter.semiBold,
+    fontSize: scale(16),
+    letterSpacing: 0.4,
+    color: COLORS.text.dark.primary,
+  },
 });
