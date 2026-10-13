@@ -34,6 +34,7 @@ import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
 import { ActivityIndicator } from "react-native";
 import { useToast } from "../../store/toastStore";
+import { CREDIT_COSTS } from "../../constants/credits";
 
 type EditDesignScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "EditDesign">;
@@ -202,7 +203,9 @@ export default function EditDesignScreen({
           <View style={styles.dashedDivider} />
 
           <View style={styles.applyRow}>
-            <Text style={styles.creditsText}>25 credits per edit</Text>
+            <Text style={styles.creditsText}>
+              {CREDIT_COSTS.edit} credits per edit
+            </Text>{" "}
             <Pressable
               style={styles.applyBtn}
               onPress={handleApply}
@@ -229,7 +232,7 @@ export default function EditDesignScreen({
           <SecondaryButton
             label={"Generate \n Another"}
             onPress={handleGenerateAnother}
-            cpa="20"
+            cpa={String(CREDIT_COSTS.generateImage)}
           />
         </View>
         <View style={{ flex: 2 }}>

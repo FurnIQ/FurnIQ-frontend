@@ -54,7 +54,7 @@ export default function MaterialBreakdownScreen({
 
   return (
     <View style={styles.container}>
-      <BackHeader label="Edit design" onPress={handleBack} />
+      <BackHeader label="Projects" onPress={handleBack} />
       <RulerDivider />
 
       <View style={styles.headerRow}>
@@ -121,7 +121,7 @@ export default function MaterialBreakdownScreen({
 
       <View style={{ width: "100%", gap: scale(16) }}>
         <PrimaryButton label="Proceed to costs" onPress={handleProceed} />
-        <TertiaryButton label="Back to design" onPress={handleBack} />
+        <TertiaryButton label="Back to projects" onPress={handleBack} />
       </View>
     </View>
   );

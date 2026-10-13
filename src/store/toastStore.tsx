@@ -11,15 +11,16 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast, { ToastType } from "../components/Toast";
 import { scale } from "../utils/responsive";
+import { CREDIT_COSTS } from "../constants/credits";
 
 // Credit costs live HERE, once. Call sites say show("designConfirmed") and never pass a number.
 // If Wale changes a cost, change it in this one place (and in the real call's UI copy).
 // creditsAdded has no fixed cost, so its caller passes { amount }.
-const CREDIT_COSTS: Partial<Record<ToastType, number>> = {
-  editApplied: 25, // POST /edit (includes its own image regen)
-  imageGenerated: 20, // POST /generate-image (Generate Another)
-  designConfirmed: 5, // POST /confirm
-  quoteGenerated: 5, // POST /estimate
+const TOAST_AMOUNTS: Partial<Record<ToastType, number>> = {
+  editApplied: CREDIT_COSTS.edit,
+  imageGenerated: CREDIT_COSTS.generateImage,
+  designConfirmed: CREDIT_COSTS.confirm,
+  quoteGenerated: CREDIT_COSTS.estimate,
 };
 
 type ToastState = {
@@ -51,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({
       visible: true,
       type,
-      amount: options?.amount ?? CREDIT_COSTS[type],
+      amount: options?.amount ?? TOAST_AMOUNTS[type],
       duration: options?.duration,
       showId: prev.showId + 1,
     }));

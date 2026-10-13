@@ -12,8 +12,8 @@ import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
-import { cmToMm } from "../../utils/units";
 import Svg, { Path } from "react-native-svg";
+import { CREDIT_COSTS } from "../../constants/credits";
 
 type DesignPreviewScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "DesignPreview">;
@@ -48,7 +48,6 @@ export default function DesignPreviewScreen({
     navigation.navigate("ConfirmDesign", { projectId });
   };
 
-  // console.log(design);
   return (
     <View style={styles.container}>
       <BackHeader
@@ -76,9 +75,9 @@ export default function DesignPreviewScreen({
 
           {/* <Text style={styles.detailLabel}>Dimensions</Text> */}
           <Text style={styles.detailValue}>
-            {cmToMm(design.componentJson.totalWidth)} ×{" "}
-            {cmToMm(design.componentJson.totalDepth)} ×{" "}
-            {cmToMm(design.componentJson.totalHeight)} mm
+            {design.componentJson.totalWidth} ×{" "}
+            {design.componentJson.totalDepth} ×{" "}
+            {design.componentJson.totalHeight} cm
           </Text>
         </View>
         <Pressable style={styles.view3dButton} disabled>
@@ -112,14 +111,14 @@ export default function DesignPreviewScreen({
             <SecondaryButton
               label="Edit this"
               onPress={handleEditThis}
-              cpa="25"
+              cpa={String(CREDIT_COSTS.edit)}
             />
           </View>
           <View style={{ flex: 1 }}>
             <SecondaryButton
               label="Generate Another"
               onPress={handleGenerateAnother}
-              cpa="20"
+              cpa={String(CREDIT_COSTS.generateImage)}
             />
           </View>
         </View>
