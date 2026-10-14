@@ -113,36 +113,52 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     setOpeningId(project.id);
 
     try {
-      const [full, breakdown] = await Promise.all([
-        getProject(project.id),
-        getMaterials(project.id), // null = not confirmed yet
-      ]);
-
-      // the confirmed design if there is one, otherwise the newest
+      const full = await getProject(project.id);
       const design =
         full.designs.find((d) => d.id === full.confirmedDesignId) ??
         [...full.designs].sort((a, b) =>
           b.createdAt.localeCompare(a.createdAt),
         )[0];
 
-      // MaterialBreakdown needs componentJson only; Confirm also needs the image
-      if (!design?.componentJson || (!breakdown && !design.imageUrl)) {
-        // TODO: project never finished generating, so decide what this tap does
+      const hasDesign = !!design?.componentJson && !!design.imageUrl;
+
+      if (full.status === "in_progress") {
+        lastTapRef.current = null;
+        if (!hasDesign) {
+          // generation never finished: pick it back up
+          navigation.navigate("GenerationLoading", {
+            projectId: full.id,
+            resume: true,
+          });
+          return;
+        }
+        setDesign(design!, full.clientName, full.material);
+        navigation.navigate("DesignPreview", { projectId: full.id });
+        return;
+      }
+
+      // confirmed / quoted always have a finished design
+      if (!design?.componentJson) {
         setErrorType("server");
         setErrorVisible(true);
         return;
       }
-
       setDesign(design, full.clientName, full.material);
       lastTapRef.current = null;
 
+      if (full.status === "quoted") {
+        navigation.navigate("Deliverables", { projectId: full.id });
+        return;
+      }
+
+      const breakdown = await getMaterials(full.id);
       if (breakdown) {
         navigation.navigate("MaterialBreakdown", {
           projectId: full.id,
           breakdown,
         });
       } else {
-        navigation.navigate("ConfirmDesign", { projectId: full.id });
+        navigation.navigate("DesignPreview", { projectId: full.id });
       }
     } catch (err) {
       setErrorType(getErrorType(err));
