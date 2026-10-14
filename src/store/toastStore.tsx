@@ -29,9 +29,10 @@ type ToastState = {
   amount?: number;
   duration?: number;
   showId: number; // bumps on every show(), so the same toast twice in a row replays
+  label?: string;
 };
 
-type ShowOptions = { amount?: number; duration?: number };
+type ShowOptions = { amount?: number; duration?: number; label?: string };
 
 type ToastContextType = {
   show: (type: ToastType, options?: ShowOptions) => void;
@@ -55,6 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       amount: options?.amount ?? TOAST_AMOUNTS[type],
       duration: options?.duration,
       showId: prev.showId + 1,
+      label: options?.label,
     }));
   }, []);
 
@@ -76,6 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           showId={state.showId}
           topOffset={insets.top + scale(8)}
           onDismiss={hide}
+          label={state.label}
         />
       </View>
     </ToastContext.Provider>

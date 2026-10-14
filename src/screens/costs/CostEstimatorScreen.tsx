@@ -170,7 +170,7 @@ export default function CostEstimatorScreen({
     try {
       // 5 credits on every call. Response is { message, estimateId, estimate };
       // the server's estimate.grandTotal is the number to show from here on.
-      await estimateProject(projectId, {
+      const { estimate } = await estimateProject(projectId, {
         materialPrices,
         labourCost: labour as number,
         deliveryCost: delivery as number,
@@ -191,7 +191,16 @@ export default function CostEstimatorScreen({
       // screen exists. Reset (not navigate) so back never lands here and re-runs the paid call.
       // Until then, Home so the paid call can't be fired twice from this screen.
       show("quoteGenerated");
-      navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+      navigation.reset({
+        index: 1,
+        routes: [
+          { name: "Home" },
+          {
+            name: "Deliverables",
+            params: { projectId, grandTotal: estimate.grandTotal },
+          },
+        ],
+      });
     } catch (err) {
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {

@@ -1,6 +1,6 @@
 // components/Toast.tsx
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, PanResponder } from "react-native";
+import { View, Text, StyleSheet, PanResponder, Pressable } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -26,12 +26,14 @@ export type ToastType =
   | "imageGenerated"
   | "designConfirmed"
   | "quoteGenerated"
-  | "topupSubmitted";
+  | "topupSubmitted"
+  | "downloadStarted";
 
-type Tier = "neutral" | "positive" | "blocking";
+type Tier = "neutral" | "positive" | "blocking" | "dark";
 type IconName = "check" | "undo" | "coin" | "alert";
 
 type ToastProps = {
+  label?: string;
   visible: boolean;
   type: ToastType;
   /** Credits deducted (editApplied, imageGenerated, designConfirmed, quoteGenerated) or added (creditsAdded). Unused otherwise. */
@@ -56,6 +58,7 @@ const META: Record<ToastType, { tier: Tier; icon: IconName }> = {
   designConfirmed: { tier: "neutral", icon: "check" },
   quoteGenerated: { tier: "neutral", icon: "check" },
   topupSubmitted: { tier: "neutral", icon: "check" },
+  downloadStarted: { tier: "dark", icon: "check" },
 };
 
 // Toasts that report credits spent: "<label> · −N credits". One rendering path for all of them.
@@ -72,6 +75,7 @@ const TIER_SPRING: Record<Tier, { damping: number; stiffness: number }> = {
   neutral: { damping: 14, stiffness: 180 },
   positive: { damping: 10, stiffness: 200 },
   blocking: { damping: 20, stiffness: 160 },
+  dark: { damping: 11, stiffness: 190 },
 };
 
 const HIDDEN_Y = -120;
@@ -162,6 +166,7 @@ function Glow({ color }: { color: string }) {
 }
 
 export default function Toast({
+  label,
   visible,
   type,
   amount,
@@ -287,6 +292,39 @@ export default function Toast({
   }));
 
   if (!mounted) return null;
+  if (meta.tier === "dark") {
+    return (
+      <View
+        style={[styles.wrapper, { top: topOffset }]}
+        pointerEvents="box-none"
+      >
+        <Animated.View
+          style={[styles.toastDark, cardStyle]}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          {...panResponder.panHandlers}
+        >
+          <Text style={styles.darkMessage} numberOfLines={1}>
+            {label ?? "Download started"}
+          </Text>
+          <Pressable
+            onPress={() => hideRef.current()}
+            hitSlop={12}
+            accessibilityLabel="Dismiss"
+          >
+            <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
+              <Path
+                d="M2 2l10 10M12 2L2 12"
+                stroke={COLORS.text.dark.primary}
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              />
+            </Svg>
+          </Pressable>
+        </Animated.View>
+      </View>
+    );
+  }
 
   const iconColor =
     meta.tier === "positive"
@@ -403,5 +441,19 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontFamily: FONTS.inter.semiBold,
+  },
+  toastDark: {
+    backgroundColor: COLORS.brand.primaryAccent[900],
+    paddingVertical: scale(12),
+    paddingHorizontal: scale(24),
+    borderRadius: scale(8),
+    flexDirection: "row",
+    gap: scale(56),
+  },
+  darkMessage: {
+    color: COLORS.text.dark.primary,
+    fontFamily: FONTS.inter.semiBold,
+    fontSize: scale(12),
+    letterSpacing: 0.5,
   },
 });
