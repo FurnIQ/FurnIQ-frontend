@@ -8,17 +8,19 @@ import {
   StyleSheet,
 } from "react-native";
 import ErrorCard from "../../components/ErrorCard";
-import { generateDesign, generateImage } from "../../services/designService"; // TODO: swap to ../../services/designService when going live
-import { getProject } from "../../services/projectService"; // TODO: swap to ../../services/projectService when going live
+import { generateDesign, generateImage } from "../../services/designService";
+import { getProject } from "../../services/projectService";
 import {
   getErrorType,
   getInsufficientCreditsMessage,
 } from "../../services/api";
 import { useCurrentDesign } from "../../store/currentDesignStore";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCurrentProject } from "../../store/currentProjectStore";
+import { useToast } from "../../store/toastStore";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
+import { Project } from "../../types/project";
 import { COLORS } from "../../theme";
 
 type GenerationLoadingScreenProps = {
@@ -29,20 +31,29 @@ type GenerationLoadingScreenProps = {
   route: RouteProp<MainStackParamList, "GenerationLoading">;
 };
 
+const newestDesign = (project: Project) =>
+  [...project.designs].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  )[0];
+
 export default function GenerationLoadingScreen({
   navigation,
   route,
 }: GenerationLoadingScreenProps) {
-  const { projectId } = route.params;
+  // resume = true when a Home card tap picks up a project that never finished generating.
+  // Generate Another navigates here WITHOUT resume, so it always makes a brand-new design.
+  const { projectId, resume } = route.params;
   const { setDesign } = useCurrentDesign();
-  const { draft, resetDraft } = useCurrentProject();
+  const { resetDraft } = useCurrentProject();
+  const { show } = useToast();
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">("ai");
   const [creditsMessage, setCreditsMessage] = useState<string | null>(null);
 
-  // results of steps that already succeeded — retry skips these, so a later failure never re-spends earlier credits
+  // results of steps that already succeeded: retry skips these, so a later failure never re-spends earlier credits
   const designIdRef = useRef<string | null>(null);
   const designRef = useRef<ReturnType<typeof useCurrentDesign>["design"]>(null);
+  const projectRef = useRef<Project | null>(null);
 
   const goHome = () =>
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
@@ -51,15 +62,22 @@ export default function GenerationLoadingScreen({
     setErrorVisible(false);
     setCreditsMessage(null);
 
-    if (!draft.clientName || !draft.material) {
-      // shouldn't happen — SpaceInputScreen guards this before a project can even be created
-      setErrorType("server");
-      setErrorVisible(true);
-      return;
-    }
-
     try {
       let designId = designIdRef.current;
+
+      // Resuming: if the project already has a design, reuse it (nothing to pay for)
+      // and only generate the missing image, instead of starting over.
+      if (!designId && resume) {
+        const existing = await getProject(projectId);
+        const newest = newestDesign(existing);
+        if (newest?.componentJson) {
+          projectRef.current = existing;
+          designIdRef.current = newest.id;
+          designRef.current = newest;
+          designId = newest.id;
+        }
+      }
+
       if (!designId) {
         designId = (await generateDesign(projectId)).designId;
         designIdRef.current = designId;
@@ -74,15 +92,20 @@ export default function GenerationLoadingScreen({
           setErrorVisible(true);
           return;
         }
+        projectRef.current = project;
         design = match;
         designRef.current = match;
       }
 
+      const project = projectRef.current as Project;
       const { imageUrl } = await generateImage(projectId);
       const finalDesign = { ...design, imageUrl };
 
-      setDesign(finalDesign, draft.clientName, draft.material); // no fallback needed — guarded above
+      // clientName and material come from the project itself, so this screen
+      // no longer depends on the project-creation draft
+      setDesign(finalDesign, project.clientName, project.material);
       resetDraft();
+      show("imageGenerated");
 
       navigation.reset({
         index: 1,
@@ -92,9 +115,9 @@ export default function GenerationLoadingScreen({
         ],
       });
     } catch (err) {
-      console.log(err);
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
+        show("insufficientCredits");
         setCreditsMessage(creditsMsg);
         return;
       }

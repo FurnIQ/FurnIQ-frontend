@@ -14,6 +14,7 @@
 //                  visible, so Download looks like it did nothing there.
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { zipSync } from "fflate";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "./api";
 
@@ -124,6 +125,51 @@ export async function downloadDesignImage(
     target,
     false,
   );
+}
+
+// "All files": downloads the quote PDF, the cut list PDF and (if there is one) the design image
+// into the cache in parallel, bundles them into one zip with fflate (pure JS, runs in Expo Go),
+// then removes the temporary copies. The files are already compressed (PDF, PNG), so the zip
+// just stores them (level 0), which is fast and loses nothing.
+// Any failed download throws, so a zip is never half-empty.
+export async function downloadAllZip(
+  projectId: string,
+  imageUrl: string | null,
+  baseName: string,
+  target: FileTarget = "cache",
+): Promise<File> {
+  const [quote, materials, image] = await Promise.all([
+    downloadQuotePdf(projectId, baseName, "cache"),
+    downloadMaterialsPdf(projectId, baseName, "cache"),
+    imageUrl
+      ? downloadDesignImage(imageUrl, baseName, "cache")
+      : Promise.resolve(null),
+  ]);
+
+  const entries: Record<string, Uint8Array> = {
+    [quote.name]: await quote.bytes(),
+    [materials.name]: await materials.bytes(),
+  };
+  if (image) entries[image.name] = await image.bytes();
+
+  const zipped = zipSync(entries, { level: 0 });
+
+  const dir = new Directory(
+    target === "cache" ? Paths.cache : Paths.document,
+    FOLDER,
+  );
+  dir.create({ idempotent: true, intermediates: true });
+
+  const zipFile = new File(dir, `${safeName(baseName)}-deliverables.zip`);
+  if (zipFile.exists) zipFile.delete();
+  zipFile.write(zipped);
+
+  // the individual temporary copies are no longer needed
+  [quote, materials, image].forEach((f) => {
+    if (f && f.exists) f.delete();
+  });
+
+  return zipFile;
 }
 
 export async function shareFile(file: File) {

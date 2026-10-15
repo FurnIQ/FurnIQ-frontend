@@ -1,6 +1,12 @@
 // screens/design/DeliverablesScreen.tsx
 import React, { useRef, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import * as Haptics from "expo-haptics";
 import type { File } from "expo-file-system";
 import BackHeader from "../../components/BackHeader";
@@ -28,6 +34,8 @@ import { RouteProp } from "@react-navigation/native";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import { DownloadIcon } from "../../components/deliverables/icons";
+import { downloadAllZip } from "../../services/fileService";
 
 type DeliverablesScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Deliverables">;
@@ -96,6 +104,26 @@ export default function DeliverablesScreen({
   ];
 
   const anyBusy = dl.busyKey !== null || sharingKey !== null;
+  const allFilesRef = useRef<View>(null);
+
+  const handleDownloadAll = () => {
+    if (anyBusy) return;
+    allFilesRef.current?.measureInWindow((x, y, width, height) => {
+      retryRef.current = handleDownloadAll;
+      dl.start(
+        "all",
+        { x: x + width / 2, y: y + height / 2 },
+        "All files",
+        () =>
+          downloadAllZip(
+            projectId,
+            design.imageUrl ?? null,
+            baseName,
+            "documents",
+          ),
+      );
+    });
+  };
 
   // Download: flight + toast + done overlay. Saves into the app's Documents folder.
   const handleDownload = (row: RowConfig, origin: FlightOrigin) => {
@@ -136,7 +164,29 @@ export default function DeliverablesScreen({
           <Text style={styles.eyebrow}>DELIVERABLES</Text>
           <Text style={styles.headline}>{"Everything’s\nready."}</Text>
         </View>
-        {/* TODO(zip): "All files" button goes here once the zip download exists */}
+        <Pressable
+          ref={allFilesRef}
+          onPress={handleDownloadAll}
+          disabled={anyBusy}
+          accessibilityRole="button"
+          accessibilityLabel="Download all files"
+          style={[
+            styles.allFilesBtn,
+            anyBusy && dl.busyKey !== "all" && styles.allFilesBtnDisabled,
+          ]}
+        >
+          {dl.busyKey === "all" ? (
+            <ActivityIndicator size="small" color={COLORS.neutrals[500]} />
+          ) : (
+            <>
+              <DownloadIcon
+                size={scale(18)}
+                color={COLORS.text.light.primary}
+              />
+              <Text style={styles.allFilesText}>All files</Text>
+            </>
+          )}
+        </Pressable>
       </View>
 
       <View style={styles.chip}>
@@ -230,4 +280,21 @@ const styles = StyleSheet.create({
     color: COLORS.text.light.secondary,
   },
   rows: { gap: scale(12) },
+  allFilesBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(8),
+    paddingVertical: scale(12),
+    paddingHorizontal: scale(16),
+    borderRadius: scale(8),
+    borderWidth: 1,
+    borderColor: COLORS.neutrals[300],
+    backgroundColor: COLORS.brand.surface.light[100],
+  },
+  allFilesBtnDisabled: { opacity: 0.55 },
+  allFilesText: {
+    fontFamily: FONTS.inter.medium,
+    fontSize: scale(15),
+    color: COLORS.text.light.primary,
+  },
 });

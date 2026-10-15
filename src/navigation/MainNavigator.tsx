@@ -19,7 +19,7 @@ export type MainStackParamList = {
   NewProject: undefined;
   FurnitureType: undefined;
   SpaceInput: undefined;
-  GenerationLoading: { projectId: string };
+  GenerationLoading: { projectId: string; resume?: boolean };
   DesignPreview: { projectId: string };
   EditDesign: { projectId: string };
   ConfirmDesign: { projectId: string };
