@@ -27,7 +27,8 @@ export type ToastType =
   | "designConfirmed"
   | "quoteGenerated"
   | "topupSubmitted"
-  | "downloadStarted";
+  | "downloadStarted"
+  | "projectDeleted";
 
 type Tier = "neutral" | "positive" | "blocking" | "dark";
 type IconName = "check" | "undo" | "coin" | "alert";
@@ -59,6 +60,7 @@ const META: Record<ToastType, { tier: Tier; icon: IconName }> = {
   quoteGenerated: { tier: "neutral", icon: "check" },
   topupSubmitted: { tier: "neutral", icon: "check" },
   downloadStarted: { tier: "dark", icon: "check" },
+  projectDeleted: { tier: "neutral", icon: "check" },
 };
 
 // Toasts that report credits spent: "<label> · −N credits". One rendering path for all of them.
@@ -387,6 +389,7 @@ export default function Toast({
           {type === "insufficientCredits" && "Not enough credits for this one."}
           {type === "topupSubmitted" &&
             "Submitted. Credits will be added once confirmed."}
+          {type === "projectDeleted" && "Project deleted"}
         </Text>
       </Animated.View>
     </View>
