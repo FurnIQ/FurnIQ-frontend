@@ -26,6 +26,9 @@ export async function createProject(
   payload: CreateProjectPayload,
 ): Promise<Project> {
   const res = await api.post("/projects", payload);
-  // console.log("raw createProject response:", res.data); // temporary
   return res.data.project;
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  await api.delete(`/projects/${id}`);
 }
