@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
+import { useRef } from "react";
 
 const STATUS_CONFIG = {
   // draft: { label: "IN PROGRESS", color: COLORS.brand.primaryAccent[500] }, // temporary — backend will send in_progress directly later
@@ -20,6 +21,12 @@ type JobTicketCardProps = {
   onPress?: () => void;
   disabled?: boolean;
   loading?: boolean;
+  onLongPress?: (frame: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }) => void;
 };
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
@@ -40,33 +47,49 @@ export default function JobTicketCard({
   onPress,
   disabled,
   loading,
+  onLongPress,
 }: JobTicketCardProps) {
   const statusStyle = STATUS_CONFIG[status] ?? STATUS_CONFIG.quoted;
 
+  const cardRef = useRef<View>(null);
+  const handleLongPress = () => {
+    cardRef.current?.measureInWindow((x, y, width, height) =>
+      onLongPress?.({ x, y, width, height }),
+    );
+  };
+
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} disabled={disabled}>
-      {/* TODO(Phase 3): when `loading`, affect on the card */}
-      <View style={styles.topWrapper}>
-        <View style={styles.topRow}>
-          <Text style={styles.id}>#{id}</Text>
-          <View style={[styles.stamp, { borderColor: statusStyle.color }]}>
-            <Text style={[styles.stampText, { color: statusStyle.color }]}>
-              {statusStyle.label}
-            </Text>
+    <View ref={cardRef} collapsable={false} style={{ width: "100%" }}>
+      <TouchableOpacity
+        style={styles.card}
+        onPress={onPress}
+        onLongPress={handleLongPress}
+        delayLongPress={350}
+        disabled={disabled}
+      >
+        {/* TODO(Phase 3): when `loading`, affect on the card */}
+        <View style={styles.topWrapper}>
+          <View style={styles.topRow}>
+            <Text style={styles.id}>#{id}</Text>
+            <View style={[styles.stamp, { borderColor: statusStyle.color }]}>
+              <Text style={[styles.stampText, { color: statusStyle.color }]}>
+                {statusStyle.label}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.detailWrapper}>
+            <Text style={styles.clientName}>{clientName}</Text>
+            <Text style={styles.description}>{name}</Text>
           </View>
         </View>
-        <View style={styles.detailWrapper}>
-          <Text style={styles.clientName}>{clientName}</Text>
-          <Text style={styles.description}>{name}</Text>
-        </View>
-      </View>
-      <View style={styles.dashedDivider} />
+        <View style={styles.dashedDivider} />
 
-      <View style={styles.bottomRow}>
-        <Text style={styles.category}>{category}</Text>
-        <Text style={styles.date}>{formatDate(date)}</Text>
-      </View>
-    </TouchableOpacity>
+        <View style={styles.bottomRow}>
+          <Text style={styles.category}>{category}</Text>
+          <Text style={styles.date}>{formatDate(date)}</Text>
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 }
 
