@@ -154,7 +154,11 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   liftedRing: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     borderRadius: scale(8),
     borderWidth: scale(1.5),
     borderColor: COLORS.brand.primaryAccent[400],

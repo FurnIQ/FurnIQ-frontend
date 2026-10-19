@@ -191,14 +191,6 @@ export default function EditDesignScreen({
             onChangeText={setInstruction}
             multiline={true}
           />
-          {/* <TextInput
-            style={styles.editInput}
-            placeholder='e.g. ""'
-            placeholderTextColor={COLORS.text.light.muted}
-            value={instruction}
-            onChangeText={setInstruction}
-            multiline
-          /> */}
 
           <View style={styles.dashedDivider} />
 
@@ -217,12 +209,6 @@ export default function EditDesignScreen({
                 <Text style={styles.applyText}>Apply</Text>
               )}
             </Pressable>
-            {/* <PrimaryButton
-              label="Apply"
-              onPress={handleApply}
-              disabled={!instruction.trim()}
-              loading={applying}
-            /> */}
           </View>
         </View>
       </View>

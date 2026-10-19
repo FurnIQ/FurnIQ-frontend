@@ -14,7 +14,11 @@ import JobTicketCard from "../../components/JobTicketCard";
 import EmptyProjectsState from "../../components/EmptyProjectsState";
 import ErrorCard from "../../components/ErrorCard";
 import { useAuth } from "../../store/authStore";
-import { getProjects, getProject } from "../../services/projectService";
+import {
+  getProjects,
+  getProject,
+  deleteProject,
+} from "../../services/projectService";
 import { Project } from "../../types/project";
 import WordMark from "../../components/WordMark";
 import { scale } from "../../utils/responsive";
@@ -24,6 +28,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import Svg, { Path } from "react-native-svg";
 import { ActivityIndicator } from "react-native";
+import { useToast } from "../../store/toastStore";
+import * as Haptics from "expo-haptics";
+import { CardFrame } from "../../components/ProjectActionsMenu";
+import ProjectActionsMenu from "../../components/ProjectActionsMenu";
+import ConfirmDeleteSheet from "../../components/ConfirmDeleteSheet";
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
@@ -58,12 +67,62 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   );
   const [refreshing, setRefreshing] = useState(false);
 
-  const { setDesign } = useCurrentDesign();
+  const { setDesign, clearDesign } = useCurrentDesign();
   const [openingId, setOpeningId] = useState<string | null>(null);
   const lastTapRef = useRef<Project | null>(null);
 
   const handleLogout = async () => {
     await logout();
+  };
+
+  const { show } = useToast();
+  const [menuTarget, setMenuTarget] = useState<{
+    project: Project;
+    frame: CardFrame;
+  } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<"network" | "server" | null>(
+    null,
+  );
+
+  const cardProps = (p: Project) => ({
+    id: p.projectNumber,
+    projectId: p.id,
+    clientName: p.clientName,
+    name: p.projectName,
+    category: p.furnitureType,
+    status: p.status,
+    date: p.createdAt,
+  });
+
+  const handleLongPress = (project: Project, frame: CardFrame) => {
+    if (openingId || deleting) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setMenuTarget({ project, frame });
+  };
+
+  const handleAskDelete = () => {
+    setDeleteError(null);
+    setDeleteTarget(menuTarget?.project ?? null);
+    setMenuTarget(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteProject(deleteTarget.id);
+      setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+      clearDesign();
+      setDeleteTarget(null);
+      show("projectDeleted");
+    } catch (err) {
+      setDeleteError(getErrorType(err));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   // useEffect(() => {
@@ -263,6 +322,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 onPress={() => handleOpenProject(item)}
                 disabled={openingId !== null}
                 loading={openingId === item.id}
+                onLongPress={(frame) => handleLongPress(item, frame)}
               />
             )}
           />
@@ -299,6 +359,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           setErrorVisible(false);
           lastTapRef.current = null;
         }}
+      />
+      <ProjectActionsMenu
+        visible={menuTarget !== null}
+        frame={menuTarget?.frame ?? null}
+        card={
+          menuTarget && <JobTicketCard {...cardProps(menuTarget.project)} />
+        }
+        onDismiss={() => setMenuTarget(null)}
+        onDelete={handleAskDelete}
+      />
+      <ConfirmDeleteSheet
+        visible={deleteTarget !== null}
+        clientName={deleteTarget?.clientName ?? ""}
+        projectName={deleteTarget?.projectName ?? ""}
+        deleting={deleting}
+        failed={deleteError}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </View>
   );
