@@ -57,6 +57,9 @@ export default function EditDesignScreen({
   const [errorType, setErrorTypeState] = useState<"network" | "server" | "ai">(
     "ai",
   );
+
+  const [editRejected, setEditRejected] = useState<string | null>(null);
+
   const { show } = useToast();
 
   if (!design || !clientName || !material) {
@@ -66,7 +69,9 @@ export default function EditDesignScreen({
       </View>
     );
   }
+
   const handleApply = async () => {
+    setEditRejected(null);
     if (!instruction.trim()) return;
 
     setApplying(true);
@@ -81,7 +86,14 @@ export default function EditDesignScreen({
       );
       setInstruction("");
       show("editApplied");
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.response?.status === 422) {
+        setEditRejected(
+          err.response.data?.message ??
+            "That edit couldn't be applied. Try rephrasing it. Your credits were refunded.",
+        );
+        return;
+      }
       const creditsMsg = getInsufficientCreditsMessage(err);
       if (creditsMsg) {
         show("insufficientCredits");
@@ -185,6 +197,9 @@ export default function EditDesignScreen({
             <Text style={styles.editLabel}>TELL GRAIN WHAT TO CHANGE</Text>
             <Text style={styles.datePlaceholder}>-/-/-</Text>
           </View>
+          {editRejected && (
+            <Text style={styles.datePlaceholder}>{editRejected}</Text>
+          )}
           <UnderlineInput
             placeholder='eg. "Remove the bottom cabinet and add drawers instead..."'
             value={instruction}
@@ -197,7 +212,7 @@ export default function EditDesignScreen({
           <View style={styles.applyRow}>
             <Text style={styles.creditsText}>
               {CREDIT_COSTS.edit} credits per edit
-            </Text>{" "}
+            </Text>
             <Pressable
               style={styles.applyBtn}
               onPress={handleApply}
