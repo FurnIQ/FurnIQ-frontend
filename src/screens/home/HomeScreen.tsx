@@ -252,10 +252,12 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     navigation.navigate("NewProject");
   };
 
+  //project counters
   const activeCount = projects.filter((p) => p.status === "in_progress").length;
   const confirmedCount = projects.filter(
     (p) => p.status === "confirmed",
   ).length;
+  const quotedCount = projects.filter((p) => p.status === "quoted").length;
 
   if (loading) {
     return (
@@ -287,7 +289,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         <Text style={styles.subline}>
           {projects.length === 0
             ? "0 projects."
-            : `${activeCount} active · ${confirmedCount} confirmed`}
+            : `${activeCount} active · ${confirmedCount} confirmed · ${quotedCount} quoted`}
         </Text>
       </View>
 

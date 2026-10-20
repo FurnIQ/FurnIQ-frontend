@@ -158,7 +158,10 @@ export default function SpaceInputScreen({
         <Text style={styles.eyebrow}>STEP 2 OF 2</Text>
 
         <View style={styles.headerBottomGroup}>
-          <Text style={styles.headline}>Tell me{"\n"}the space</Text>
+          <Text style={styles.headline}>
+            Give <Text style={styles.grainHeadline}>Grain</Text>
+            {"\n"}the space
+          </Text>
 
           <View style={styles.unitToggle}>
             <Pressable
@@ -294,6 +297,9 @@ const styles = StyleSheet.create({
     color: COLORS.text.light.primary,
     fontSize: scale(27),
     letterSpacing: 0.5,
+  },
+  grainHeadline: {
+    color: COLORS.brand.secondaryAccent[400],
   },
   unitToggle: {
     flexDirection: "row",
