@@ -16,7 +16,7 @@ import WordMark from "../../components/WordMark";
 import ErrorCard from "../../components/ErrorCard";
 import CurvedUnderline from "../../components/CurvedUnderline";
 import { MainStackParamList } from "../../navigation/MainNavigator";
-import { useWorkshopSettings } from "../../store/WorkshopSettingsStore";
+import { useWorkshopSettings } from "../../store/workshopSettingsStore";
 import { updateWorkshopHub } from "../../services/userService";
 import { getErrorType } from "../../services/api";
 import { matchState, suggestStates } from "../../constants/nigerianStates";
