@@ -14,6 +14,7 @@ type AuthContextType = {
   user: User | null;
   login: (token: string, user: User) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (patch: Partial<User>) => Promise<void>;
 };
 let logoutRef: (() => Promise<void>) | null = null;
 
@@ -51,6 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
   };
 
+  const updateUser = async (patch: Partial<User>) => {
+    if (!user) return;
+    const next = { ...user, ...patch };
+    setUser(next);
+    await AsyncStorage.setItem("user", JSON.stringify(next));
+  };
+
   useEffect(() => {
     logoutRef = logout;
     return () => {
@@ -60,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ isLoggedIn, isLoading, user, login, logout }}
+      value={{ isLoggedIn, isLoading, user, login, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>

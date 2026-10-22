@@ -58,7 +58,7 @@ function getGreeting() {
 }
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorVisible, setErrorVisible] = useState(false);
@@ -70,10 +70,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { setDesign, clearDesign } = useCurrentDesign();
   const [openingId, setOpeningId] = useState<string | null>(null);
   const lastTapRef = useRef<Project | null>(null);
-
-  const handleLogout = async () => {
-    await logout();
-  };
 
   const { show } = useToast();
   const [menuTarget, setMenuTarget] = useState<{
@@ -276,7 +272,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     <View style={styles.container}>
       <View style={styles.topRowWrapper}>
         <View style={styles.profileWrapper}>
-          <Pressable style={styles.profile} onPress={handleLogout}></Pressable>
+          <Pressable
+            style={styles.profile}
+            onPress={() => navigation.navigate("Settings")}
+          ></Pressable>
         </View>
         <WordMark background="light" />
       </View>
