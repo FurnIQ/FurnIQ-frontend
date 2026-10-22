@@ -14,6 +14,7 @@ import { MaterialBreakdown } from "../services/materialService";
 import CostEstimatorScreen from "../screens/costs/CostEstimatorScreen";
 import DeliverablesScreen from "../screens/downloads/DeliverablesScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
+import HubScreen from "../screens/settings/HubScreen";
 
 export type MainStackParamList = {
   Home: undefined;
@@ -28,6 +29,7 @@ export type MainStackParamList = {
   CostEstimator: { projectId: string; breakdown: MaterialBreakdown };
   Deliverables: { projectId: string; grandTotal?: number };
   Settings: undefined;
+  Hub: undefined;
 };
 
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -93,6 +95,11 @@ export default function MainNavigator() {
       <MainStack.Screen
         name="Settings"
         component={SettingsScreen}
+        options={{ headerShown: false }}
+      />
+      <MainStack.Screen
+        name="Hub"
+        component={HubScreen}
         options={{ headerShown: false }}
       />
     </MainStack.Navigator>

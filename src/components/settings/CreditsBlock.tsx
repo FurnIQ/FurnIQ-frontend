@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
   container: { width: "100%", gap: scale(8) },
   eyebrow: {
     fontFamily: FONTS.inter.medium,
-    fontSize: scale(13),
-    letterSpacing: 1.2,
+    fontSize: scale(12),
+    letterSpacing: 0.8,
     color: COLORS.brand.secondaryAccent[400],
   },
   balanceRow: {
@@ -88,26 +88,27 @@ const styles = StyleSheet.create({
   balanceBlock: { gap: scale(0) },
   number: {
     fontFamily: FONTS.fraunces.bold,
-    fontSize: scale(56),
-    lineHeight: scale(60),
+    fontSize: scale(40),
+    lineHeight: scale(40),
     color: COLORS.brand.secondaryAccent[400],
   },
   remaining: {
     fontFamily: FONTS.inter.regular,
-    fontSize: scale(16),
+    fontSize: scale(12),
     color: COLORS.brand.secondaryAccent[400],
   },
   buyBtn: {
-    paddingVertical: scale(14),
-    paddingHorizontal: scale(20),
-    borderRadius: scale(10),
-    borderWidth: 1.5,
+    paddingVertical: scale(8),
+    paddingHorizontal: scale(16),
+    borderRadius: scale(8),
+    borderWidth: 1,
     borderColor: COLORS.brand.secondaryAccent[400],
+    marginBottom: scale(2),
   },
   buyBtnSolid: { backgroundColor: COLORS.brand.secondaryAccent[400] },
   buyText: {
-    fontFamily: FONTS.inter.semiBold,
-    fontSize: scale(15),
+    fontFamily: FONTS.inter.medium,
+    fontSize: scale(14),
     color: COLORS.brand.secondaryAccent[400],
   },
   buyTextSolid: { color: COLORS.text.dark.primary },
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   lineTexts: { flex: 1, gap: scale(1) },
   lineLabel: {
     fontFamily: FONTS.inter.medium,
-    fontSize: scale(14),
+    fontSize: scale(13),
     color: COLORS.text.light.secondary,
   },
   lineDetail: {
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
   },
   lineCount: {
     fontFamily: FONTS.inter.semiBold,
-    fontSize: scale(15),
+    fontSize: scale(12),
     color: COLORS.text.light.secondary,
   },
 });

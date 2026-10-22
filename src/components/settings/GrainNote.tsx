@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     fontFamily: FONTS.fraunces.regular,
-    fontSize: scale(16),
-    lineHeight: scale(22),
-    color: COLORS.neutrals[400],
+    fontSize: scale(14),
+    letterSpacing: 0.6,
+    color: COLORS.text.light.muted,
   },
   grain: {
     fontFamily: FONTS.fraunces.bold,

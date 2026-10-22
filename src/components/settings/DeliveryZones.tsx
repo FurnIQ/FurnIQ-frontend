@@ -117,11 +117,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: scale(12),
-    paddingVertical: scale(16),
+    paddingVertical: scale(12),
     paddingHorizontal: scale(16),
     borderRadius: scale(10),
     borderWidth: 1,
     borderColor: COLORS.neutrals[300],
+    // borderStyle: "dashed",
     backgroundColor: "transparent",
   },
   optionSelected: {
@@ -131,20 +132,20 @@ const styles = StyleSheet.create({
   optionLabel: {
     flex: 1,
     fontFamily: FONTS.inter.medium,
-    fontSize: scale(16),
+    fontSize: scale(14),
     color: COLORS.text.light.secondary,
   },
   optionLabelSelected: { color: COLORS.text.dark.primary },
   optionRight: { flexDirection: "row", alignItems: "center", gap: scale(10) },
   optionPrice: {
     fontFamily: FONTS.inter.regular,
-    fontSize: scale(14),
+    fontSize: scale(13),
     color: COLORS.text.light.muted,
   },
   optionPriceSelected: { color: COLORS.brand.primaryAccent[400] },
   hint: {
     fontFamily: FONTS.inter.regular,
-    fontSize: scale(13),
+    fontSize: scale(12),
     color: COLORS.text.light.muted,
   },
 });

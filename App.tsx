@@ -52,6 +52,7 @@ import SplashScreen from "./src/screens/SplashScreen";
 import { AuthProvider } from "./src/store/authStore";
 import { ToastProvider } from "./src/store/toastStore";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { WorkshopSettingsProvider } from "./src/store/workshopSettingsStore";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -106,9 +107,11 @@ export default function App() {
     <SafeAreaProvider>
       <ToastProvider>
         <AuthProvider>
-          <NavigationContainer>
-            <RootNavigator />
-          </NavigationContainer>
+          <WorkshopSettingsProvider>
+            <NavigationContainer>
+              <RootNavigator />
+            </NavigationContainer>
+          </WorkshopSettingsProvider>
         </AuthProvider>
       </ToastProvider>
     </SafeAreaProvider>

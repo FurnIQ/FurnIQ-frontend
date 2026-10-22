@@ -39,6 +39,7 @@ import {
   getInsufficientCreditsMessage,
 } from "../../services/api";
 import { useToast } from "../../store/toastStore";
+import { useWorkshopSettings } from "../../store/workshopSettingsStore";
 
 type CostEstimatorScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "CostEstimator">;

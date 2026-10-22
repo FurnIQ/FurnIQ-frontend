@@ -1,14 +1,20 @@
 // components/estimator/DeliveryOptions.tsx
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import NumberField from "../NumberField";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import { formatNumber } from "../../utils/format";
 
+type Zone = "within" | "outside";
+
 type DeliveryOptionsProps = {
   value: number | null;
   onChange: (value: number | null) => void;
+  stateName: string | null;
+  prices: { within: number | null; outside: number | null };
+  defaultZone: Zone;
+  onSetPrices?: () => void;
 };
 
 // Body of the Delivery accordion card. Maps to deliveryCost in POST /estimate.
@@ -32,23 +38,73 @@ const PRESETS: { key: string; label: string; amount: number | null }[] = [
 export default function DeliveryOptions({
   value,
   onChange,
+  stateName,
+  prices,
+  defaultZone,
+  onSetPrices,
 }: DeliveryOptionsProps) {
+  const place = stateName ?? "your state";
+  const zones: { key: Zone; label: string }[] = [
+    { key: "within", label: `Within ${place}` },
+    { key: "outside", label: `Outside ${place}` },
+  ];
+  const matching = zones
+    .filter((z) => prices[z.key] !== null && prices[z.key] === value)
+    .map((z) => z.key);
+  const activeZone: Zone | null =
+    matching.length === 0
+      ? null
+      : matching.includes(defaultZone)
+        ? defaultZone
+        : matching[0];
+
   return (
     <View style={styles.container}>
-      {PRESETS.map((p) => (
-        <View key={p.key} style={[styles.row, styles.rowDisabled]}>
-          <Text style={styles.rowTitle}>{p.label}</Text>
-          <Text style={styles.rowAmount}>
-            {p.amount === null ? "Not set" : `₦ ${formatNumber(p.amount)}`}
-          </Text>
-        </View>
-      ))}
+      {zones.map((zone) => {
+        const price = prices[zone.key];
+        const selected = activeZone === zone.key;
+        return (
+          <Pressable
+            key={zone.key}
+            onPress={() => (price !== null ? onChange(price) : onSetPrices?.())}
+            accessibilityRole="button"
+            style={[
+              styles.row,
+              price === null && styles.rowDisabled,
+              selected && styles.rowSelected,
+            ]}
+          >
+            <Text
+              style={[styles.rowTitle, selected && styles.rowTitleSelected]}
+            >
+              {zone.label}
+            </Text>
+            <Text
+              style={[styles.rowAmount, selected && styles.rowAmountSelected]}
+            >
+              {price !== null ? `₦ ${formatNumber(price)}` : "Set price"}
+            </Text>
+          </Pressable>
+        );
+      })}
 
-      <View style={[styles.row, styles.rowSelected]}>
-        <Text style={[styles.rowTitle, styles.rowTitleSelected]}>
+      <View style={[styles.row, activeZone === null && styles.rowSelected]}>
+        <Text
+          style={[
+            styles.rowTitle,
+            activeZone === null && styles.rowTitleSelected,
+          ]}
+        >
           Manual entry
         </Text>
-        <Text style={[styles.rowAmount, styles.rowAmountSelected]}>Custom</Text>
+        <Text
+          style={[
+            styles.rowAmount,
+            activeZone === null && styles.rowAmountSelected,
+          ]}
+        >
+          Custom
+        </Text>
       </View>
 
       <NumberField

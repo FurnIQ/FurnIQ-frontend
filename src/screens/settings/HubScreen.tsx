@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   skip: {
     fontFamily: FONTS.inter.regular,
-    fontSize: scale(14),
+    fontSize: scale(12),
     color: COLORS.text.dark.muted,
   },
   scroll: { flex: 1 },
@@ -252,26 +252,26 @@ const styles = StyleSheet.create({
   },
   headline: {
     fontFamily: FONTS.fraunces.semiBold,
-    fontSize: scale(36),
+    fontSize: scale(40),
     lineHeight: scale(42),
     color: COLORS.text.dark.primary,
   },
   subtext: {
     fontFamily: FONTS.inter.light,
-    fontSize: scale(15),
+    fontSize: scale(14),
     color: COLORS.text.dark.secondary,
   },
   fields: { gap: scale(32), marginTop: scale(80) },
   field: { gap: scale(2) },
   label: {
-    fontFamily: FONTS.inter.regular,
+    fontFamily: FONTS.inter.light,
     fontSize: scale(13),
     letterSpacing: 1.5,
     color: COLORS.text.dark.secondary,
   },
   input: {
     fontFamily: FONTS.fraunces.regularItalic,
-    fontSize: scale(24),
+    fontSize: scale(16),
     color: COLORS.text.dark.primary,
     paddingVertical: scale(14),
   },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: scale(18),
+    paddingVertical: scale(20),
     borderRadius: scale(12),
     backgroundColor: COLORS.brand.primaryAccent[400],
   },
