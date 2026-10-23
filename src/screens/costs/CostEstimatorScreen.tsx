@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
-import PrimaryButton from "../../components/PrimaryButton";
 import ErrorCard from "../../components/ErrorCard";
 import AccordionCard from "../../components/AccordionCard";
 import GrandTotalStrip from "../../components/GrandTotalStrip";
@@ -56,6 +55,7 @@ export default function CostEstimatorScreen({
   const { design, clientName } = useCurrentDesign();
   const { show } = useToast();
   const { user } = useAuth();
+  const { settings, loaded: settingsLoaded } = useWorkshopSettings();
 
   // one card open at a time; null = all collapsed
   const [openCard, setOpenCard] = useState<CardKey | null>("materials");
@@ -74,38 +74,54 @@ export default function CostEstimatorScreen({
     "server",
   );
 
-  // Prefill from the last job. Only fills fields that are still empty, so it never
-  // overwrites something the user already typed while the read was in flight.
-  // Labour is left out on purpose: it's job-specific.
+  // Prefill order: settings -> last job -> empty. Every line only fills a field that is still
+  // empty, so it never overwrites something the user already typed while the read was in
+  // flight, and running it twice is harmless.
+  //  - labour: settings only (it is job-specific, so never carried over from the last job)
+  //  - overhead %, profit %, delivery: settings first, then the last job
+  //  - material prices: last job only (there is no setting for them)
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !settingsLoaded) return;
     let cancelled = false;
 
     (async () => {
-      // TODO(settings): load saved settings values here first; they take precedence
-      // over last-job values (apply them before the block below).
       const last = await loadLastEstimate(user.id);
-      if (!last || cancelled) return;
+      if (cancelled) return;
 
-      setDelivery((cur) => cur ?? last.deliveryCost);
-      setOverhead((cur) => cur ?? last.overheadPercent);
-      setProfitMargin((cur) => cur ?? last.profitMarginPercent);
-      setPrices((cur) => {
-        const next = { ...cur };
-        for (const material of Object.keys(breakdown)) {
-          const saved = last.materialPrices[material];
-          if (next[material] === null && saved !== undefined) {
-            next[material] = saved;
+      const zonePrice = settings.deliveryPrices[settings.defaultZone];
+
+      setLabour((cur) => cur ?? settings.labourRate);
+      setOverhead(
+        (cur) =>
+          cur ?? settings.overheadPercent ?? last?.overheadPercent ?? null,
+      );
+      setProfitMargin(
+        (cur) =>
+          cur ??
+          settings.profitMarginPercent ??
+          last?.profitMarginPercent ??
+          null,
+      );
+      setDelivery((cur) => cur ?? zonePrice ?? last?.deliveryCost ?? null);
+
+      if (last) {
+        setPrices((cur) => {
+          const next = { ...cur };
+          for (const material of Object.keys(breakdown)) {
+            const saved = last.materialPrices[material];
+            if (next[material] === null && saved !== undefined) {
+              next[material] = saved;
+            }
           }
-        }
-        return next;
-      });
+          return next;
+        });
+      }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user?.id, settingsLoaded]);
 
   if (!design) {
     return (
@@ -188,9 +204,7 @@ export default function CostEstimatorScreen({
         });
       }
 
-      // TODO(deliverables): reset to [Home, Deliverables { projectId, estimate }] once that
-      // screen exists. Reset (not navigate) so back never lands here and re-runs the paid call.
-      // Until then, Home so the paid call can't be fired twice from this screen.
+      // reset (not navigate) so back never lands here and re-runs the paid call
       show("quoteGenerated");
       navigation.reset({
         index: 1,
@@ -268,7 +282,14 @@ export default function CostEstimatorScreen({
           expanded={openCard === "delivery"}
           onToggle={() => toggle("delivery")}
         >
-          <DeliveryOptions value={delivery} onChange={setDelivery} />
+          <DeliveryOptions
+            value={delivery}
+            onChange={setDelivery}
+            stateName={settings.state}
+            prices={settings.deliveryPrices}
+            defaultZone={settings.defaultZone}
+            onSetPrices={() => navigation.navigate("Settings")}
+          />
         </AccordionCard>
 
         <AccordionCard
