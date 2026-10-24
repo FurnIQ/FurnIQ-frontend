@@ -17,12 +17,10 @@ export type CreditPrice = {
 
 const group = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-export function priceFor(credits: number): CreditPrice {
-  const totalKobo = Math.round(credits * CREDIT_PRICE_NAIRA * 100);
+function fromKobo(totalKobo: number): CreditPrice {
   const naira = Math.floor(totalKobo / 100);
   const kobo = totalKobo % 100;
   const koboText = String(kobo).padStart(2, "0");
-
   return {
     totalKobo,
     naira,
@@ -30,4 +28,8 @@ export function priceFor(credits: number): CreditPrice {
     display: `₦${group(naira)}.${koboText}`,
     plain: `${naira}.${koboText}`,
   };
+}
+
+export function priceFor(credits: number): CreditPrice {
+  return fromKobo(Math.round(credits * CREDIT_PRICE_NAIRA * 100));
 }
