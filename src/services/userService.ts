@@ -30,3 +30,6 @@ export async function updateProfile(body: {
   const res = await api.patch("/users/me", body);
   return res.data;
 }
+export async function deleteAccount() {
+  await api.delete("/users/me");
+}
