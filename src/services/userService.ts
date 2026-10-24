@@ -15,13 +15,17 @@ export async function updateMe(payload: {
   return res.data;
 }
 
-export async function updateWorkshopHub(state: string, city: string) {
-  const res = await api.patch("/users/me", { state, city: city || undefined });
+export async function updateWorkshopHub(hub: string, city: string) {
+  const res = await api.patch("/users/me/hub", {
+    hub,
+    city: city || undefined,
+  });
+  console.log(res.data);
   return res.data;
 }
 export async function getCreditBalance(): Promise<number> {
   const res = await api.get("/users/me/credits");
-  return res.data.creditBalance; // response shape assumed: log it once
+  return res.data.creditBalance;
 }
 export async function updateProfile(body: {
   fullName: string;

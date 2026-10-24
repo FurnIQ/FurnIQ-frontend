@@ -1,5 +1,5 @@
 // screens/settings/Settings.tsx
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -30,6 +30,9 @@ import { formatNumber } from "../../utils/format";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import TopUpSheet from "../../components/credits/TopupSheet";
+import { deleteAccount } from "../../services/userService";
+import { clearLocalUserData } from "../../utils/clearUserData";
+import DeleteAccountSheet from "../../components/DeleteAccountSheet";
 
 type SettingsScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Settings">;
@@ -67,6 +70,12 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const [nameFocused, setNameFocused] = useState(false);
   const [businessFocused, setBusinessFocused] = useState(false);
   const [topUpOpen, setTopUpOpen] = useState(false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<"network" | "server" | null>(
+    null,
+  );
 
   // refresh the balance every time the screen comes into focus (credits are spent elsewhere)
   useFocusEffect(
@@ -116,6 +125,20 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
       );
     } finally {
       setSavingIdentity(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deletingAccount) return;
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      await deleteAccount();
+      if (user?.id) await clearLocalUserData(user.id);
+      await logout(); // the auth navigator then lands on the landing screen
+    } catch (err) {
+      setDeleteError(getErrorType(err));
+      setDeletingAccount(false);
     }
   };
 
@@ -324,10 +347,22 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           <Section label="APP">
             {/* TODO(onboarding): "Replay guided tour" row goes here once onboarding exists */}
             <SettingsRow label="Log out" destructive onPress={handleLogout} />
+            <SettingsRow
+              label="Delete Account"
+              destructive
+              onPress={() => setDeleteOpen(true)}
+            />
           </Section>
         </ScrollView>
 
         <RulerDivider flipped />
+        <DeleteAccountSheet
+          visible={deleteOpen}
+          deleting={deletingAccount}
+          failed={deleteError}
+          onConfirm={handleDeleteAccount}
+          onCancel={() => setDeleteOpen(false)}
+        />
       </View>
     </View>
   );
