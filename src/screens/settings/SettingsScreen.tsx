@@ -29,6 +29,7 @@ import { getErrorType } from "../../services/api";
 import { formatNumber } from "../../utils/format";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import TopUpSheet from "../../components/credits/TopupSheet";
 
 type SettingsScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Settings">;
@@ -65,6 +66,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [nameFocused, setNameFocused] = useState(false);
   const [businessFocused, setBusinessFocused] = useState(false);
+  const [topUpOpen, setTopUpOpen] = useState(false);
 
   // refresh the balance every time the screen comes into focus (credits are spent elsewhere)
   useFocusEffect(
@@ -161,9 +163,10 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
           <CreditsBlock
             balance={balance}
             onBuy={() => {
-              // TODO(top-up): navigate to the top-up screen once it exists
+              setTopUpOpen(true);
             }}
           />
+          <TopUpSheet visible={topUpOpen} onClose={() => setTopUpOpen(false)} />
 
           <Section label="IDENTITY">
             <SettingsRow
