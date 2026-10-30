@@ -1,5 +1,5 @@
 // components/GenerationCube.tsx
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   Blur,
   Canvas,
@@ -34,10 +34,12 @@ const COLORS = {
   rim: "#A38A2E", // olive-amber glow hugging the edges
   halo: "#E8A06A", // peach halo around the lines
   core: "#FFD9B8", // the thin bright line itself
-  orbGlow: "#8FB08A",
-  orbLight: "#EEF1E6",
-  orbMid: "#A9C3A3",
-  orbEdge: "#7F9F78",
+  // orb: jadeite body with tsavorite energy. Greens are the theme's secondaryAccent
+  // (500/700); orbEnergy is the one extra, more saturated green.
+  orbGlow: "#3FBF7A", // outer aura
+  orbEnergy: "#3FBF7A", // swirling plasma + rim light
+  orbMid: "#608058", // secondaryAccent 500, body centre
+  orbEdge: "#35482C", // secondaryAccent 700, body edge + liquid bumps
 };
 
 // isometric pose: the hexagon view from the Figma
@@ -147,7 +149,7 @@ export default function GenerationCube({ mode, size }: Props) {
         const az = Math.random() * 2 - 1;
         const len = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
         const speed =
-          (Math.random() < 0.3 ? 0.5 : 1) * (1 + Math.random() * 1.6);
+          (Math.random() < 0.3 ? 0.5 : 1) * (1.2 + Math.random() * 1.9);
         tx.value = (ax / len) * speed;
         ty.value = (ay / len) * speed;
         tz.value = (az / len) * speed;
@@ -216,11 +218,30 @@ export default function GenerationCube({ mode, size }: Props) {
   const glow = useDerivedValue(
     () => 0.55 + 0.45 * energy.value + 0.06 * Math.sin(phase.value * 2.1),
   );
-  const orbGlowOpacity = useDerivedValue(() => 0.3 + 0.25 * energy.value);
+  // halo hits harder than the wide rim glow: same breathing, more punch
+  const haloOpacity = useDerivedValue(() => Math.min(1, glow.value * 1.35));
+  const orbGlowOpacity = useDerivedValue(() => 0.35 + 0.35 * energy.value);
+  const plasmaOpacity = useDerivedValue(() => 0.55 + 0.4 * energy.value);
+  const rimOpacity = useDerivedValue(
+    () => 0.35 + 0.35 * energy.value + 0.08 * Math.sin(phase.value * 3.1),
+  );
+  // the orb breathes, a little more when energy is up
+  const orbR = useDerivedValue(
+    () => r * (0.92 + 0.03 * Math.sin(phase.value * 2.3) + 0.02 * energy.value),
+  );
+  const orbClip = useMemo(() => {
+    const path = Skia.Path.Make();
+    path.addCircle(c, c, r * 0.94);
+    return path;
+  }, [c, r]);
 
   const b1 = useOrbit(phase, energy, c, r, 1.0, 0);
   const b2 = useOrbit(phase, energy, c, r, 0.8, 2.1);
   const b3 = useOrbit(phase, energy, c, r, 1.2, 4.2);
+  // plasma blobs swirl closer in and faster than the surface bumps
+  const p1 = useOrbit(phase, energy, c, r * 0.6, 1.7, 0.7);
+  const p2 = useOrbit(phase, energy, c, r * 0.6, 2.3, 3.0);
+  const p3 = useOrbit(phase, energy, c, r * 0.6, 1.3, 5.1);
 
   return (
     <Canvas style={{ width: size, height: size }}>
@@ -238,15 +259,15 @@ export default function GenerationCube({ mode, size }: Props) {
         <Blur blur={size * 0.035} />
       </Path>
 
-      {/* orb: glow, liquid body, gloss */}
+      {/* orb: aura, liquid body, swirling plasma, rim light, gloss */}
       <Circle
         cx={c}
         cy={c}
-        r={r * 1.55}
+        r={r * 1.7}
         color={COLORS.orbGlow}
         opacity={orbGlowOpacity}
       >
-        <Blur blur={r * 0.6} />
+        <Blur blur={r * 0.7} />
       </Circle>
 
       {/* goo: blur the blobs, then crush the alpha so they merge like liquid */}
@@ -262,24 +283,57 @@ export default function GenerationCube({ mode, size }: Props) {
           </Paint>
         }
       >
-        <Circle cx={c} cy={c} r={r * 0.92} color={COLORS.orbEdge} />
+        <Circle cx={c} cy={c} r={orbR} color={COLORS.orbEdge} />
         <Circle cx={b1.cx} cy={b1.cy} r={r * 0.28} color={COLORS.orbEdge} />
         <Circle cx={b2.cx} cy={b2.cy} r={r * 0.24} color={COLORS.orbEdge} />
         <Circle cx={b3.cx} cy={b3.cy} r={r * 0.26} color={COLORS.orbEdge} />
       </Group>
       <Circle cx={c} cy={c} r={r * 0.96}>
         <RadialGradient
-          c={vec(c - r * 0.35, c - r * 0.4)}
-          r={r * 1.7}
-          colors={[COLORS.orbLight, COLORS.orbMid, COLORS.orbEdge]}
-          positions={[0, 0.5, 1]}
+          c={vec(c - r * 0.25, c - r * 0.3)}
+          r={r * 1.5}
+          colors={[COLORS.orbMid, COLORS.orbEdge, COLORS.orbEdge]}
+          positions={[0, 0.7, 1]}
         />
+      </Circle>
+
+      {/* plasma: bright blobs merging and splitting inside the body */}
+      <Group clip={orbClip} opacity={plasmaOpacity}>
+        <Group
+          layer={
+            <Paint>
+              <Blur blur={r * 0.22} />
+              <ColorMatrix
+                matrix={[
+                  1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 24, -9,
+                ]}
+              />
+            </Paint>
+          }
+        >
+          <Circle cx={p1.cx} cy={p1.cy} r={r * 0.34} color={COLORS.orbEnergy} />
+          <Circle cx={p2.cx} cy={p2.cy} r={r * 0.28} color={COLORS.orbEnergy} />
+          <Circle cx={p3.cx} cy={p3.cy} r={r * 0.3} color={COLORS.orbEnergy} />
+        </Group>
+      </Group>
+
+      {/* rim light: the energy catching the edge of the stone */}
+      <Circle
+        cx={c}
+        cy={c}
+        r={r * 0.95}
+        style="stroke"
+        strokeWidth={r * 0.1}
+        color={COLORS.orbEnergy}
+        opacity={rimOpacity}
+      >
+        <Blur blur={r * 0.08} />
       </Circle>
       <Circle cx={c - r * 0.38} cy={c - r * 0.45} r={r * 0.3}>
         <RadialGradient
           c={vec(c - r * 0.38, c - r * 0.45)}
           r={r * 0.3}
-          colors={["#FFFFFF99", "#FFFFFF00"]}
+          colors={["#FFFFFF66", "#FFFFFF00"]}
         />
       </Circle>
 
@@ -287,18 +341,18 @@ export default function GenerationCube({ mode, size }: Props) {
       <Path
         path={edgesPath}
         style="stroke"
-        strokeWidth={size * 0.015}
+        strokeWidth={size * 0.02}
         strokeJoin="round"
         strokeCap="round"
         color={COLORS.halo}
-        opacity={glow}
+        opacity={haloOpacity}
       >
         <Blur blur={size * 0.012} />
       </Path>
       <Path
         path={edgesPath}
         style="stroke"
-        strokeWidth={Math.max(1, size * 0.004)}
+        strokeWidth={Math.max(1.25, size * 0.0055)}
         strokeJoin="round"
         strokeCap="round"
         color={COLORS.core}
