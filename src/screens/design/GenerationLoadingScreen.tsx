@@ -56,11 +56,11 @@ const ERROR_LINE = {
 
 // how long the finish sequence (bar to 100%, cube settling) gets before we navigate
 const FINISH_MS = 900;
+// after this long with no result, offer a way out
+const SLOW_AFTER_MS = 30000;
 
-const newestDesign = (project: Project) =>
-  [...project.designs].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  )[0];
+const newestOf = (designs: Project["designs"]) =>
+  [...designs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 
 export default function GenerationLoadingScreen({
   navigation,
@@ -75,6 +75,7 @@ export default function GenerationLoadingScreen({
 
   const [stage, setStage] = useState<Stage>("layout");
   const [failure, setFailure] = useState<Failure>(null);
+  const [slow, setSlow] = useState(false);
   const progress = useGenerationProgress();
   const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -83,10 +84,18 @@ export default function GenerationLoadingScreen({
   const designRef = useRef<ReturnType<typeof useCurrentDesign>["design"]>(null);
   const projectRef = useRef<Project | null>(null);
 
+  // A request can time out on our side while the server still finishes it. So after
+  // any failure, a retry first checks what the server already has before paying again.
+  const failedOnce = useRef(false);
+  // designs that existed before we asked for a new one (Generate Another), so a retry
+  // can tell "the design we just asked for" apart from the old ones
+  const knownDesignIds = useRef<Set<string> | null>(null);
+
   const goHome = () =>
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
 
   const fail = (f: NonNullable<Failure>) => {
+    failedOnce.current = true;
     progress.halt();
     setStage("error");
     setFailure(f);
@@ -101,20 +110,34 @@ export default function GenerationLoadingScreen({
     try {
       let designId = designIdRef.current;
 
-      // Resuming: if the project already has a design, reuse it (nothing to pay for)
-      // and only generate the missing image, instead of starting over.
-      if (!designId && resume) {
+      // Reuse a design the server already has (nothing to pay for) and only generate the
+      // missing image. Happens when resuming from Home, or when retrying after a failure
+      // that may have gone through server-side.
+      const mayAlreadyExist =
+        resume || (failedOnce.current && knownDesignIds.current !== null);
+      if (!designId && mayAlreadyExist) {
         const existing = await getProject(projectId);
-        const newest = newestDesign(existing);
-        if (newest?.componentJson) {
+        const candidate = resume
+          ? newestOf(existing.designs)
+          : newestOf(
+              existing.designs.filter(
+                (d) => !knownDesignIds.current?.has(d.id),
+              ),
+            );
+        if (candidate?.componentJson) {
           projectRef.current = existing;
-          designIdRef.current = newest.id;
-          designRef.current = newest;
-          designId = newest.id;
+          designIdRef.current = candidate.id;
+          designRef.current = candidate;
+          designId = candidate.id;
         }
       }
 
       if (!designId) {
+        // remember what was already there before we pay for a new design
+        if (!resume && knownDesignIds.current === null) {
+          const before = await getProject(projectId);
+          knownDesignIds.current = new Set(before.designs.map((d) => d.id));
+        }
         designId = (await generateDesign(projectId)).designId;
         designIdRef.current = designId;
       }
@@ -138,7 +161,16 @@ export default function GenerationLoadingScreen({
       setStage("render");
       progress.lift(0.4);
 
-      const { imageUrl } = await generateImage(projectId);
+      // after a failure, the image may already exist on the server: check before paying again
+      let imageUrl: string | null = null;
+      if (failedOnce.current) {
+        const fresh = await getProject(projectId);
+        imageUrl =
+          fresh.designs.find((d) => d.id === designId)?.imageUrl ?? null;
+      }
+      if (!imageUrl) {
+        imageUrl = (await generateImage(projectId)).imageUrl;
+      }
       const finalDesign = { ...design, imageUrl };
 
       // clientName and material come from the project itself, so this screen
@@ -177,6 +209,15 @@ export default function GenerationLoadingScreen({
     };
   }, []);
 
+  // no result for a long time (dead connection, sleeping server): offer a way out
+  const settled = stage === "done" || stage === "error";
+  useEffect(() => {
+    setSlow(false);
+    if (settled) return;
+    const t = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [settled]);
+
   const barStyle = useAnimatedStyle(() => ({
     width: `${progress.bar.value * 100}%`,
   }));
@@ -191,7 +232,9 @@ export default function GenerationLoadingScreen({
       : ERROR_LINE[failure?.kind === "error" ? failure.type : "server"]
     : stage === "done"
       ? "Opening your design"
-      : "Usually takes 10-15 seconds";
+      : slow
+        ? "Taking longer than usual..."
+        : "Usually takes 10-15 seconds";
 
   return (
     <View style={styles.container}>
@@ -236,6 +279,14 @@ export default function GenerationLoadingScreen({
                 <Text style={styles.retry}>Retry</Text>
               </Pressable>
             )}
+            <Pressable onPress={goHome} accessibilityRole="button">
+              <Text style={styles.back}>Back to projects</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {slow && !settled && (
+          <View style={styles.actions}>
             <Pressable onPress={goHome} accessibilityRole="button">
               <Text style={styles.back}>Back to projects</Text>
             </Pressable>

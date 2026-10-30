@@ -1,6 +1,8 @@
 // services/designService.ts
 import { api } from "./api";
 
+const AI_TIMEOUT = 90000;
+
 export type GenerateDesignResponse = {
   message: string;
   designId: string;
@@ -30,14 +32,20 @@ export type UndoEditResponse = {
 export async function generateDesign(
   projectId: string,
 ): Promise<GenerateDesignResponse> {
-  const res = await api.post(`/projects/${projectId}/generate`);
+  const res = await api.post(`/projects/${projectId}/generate`, undefined, {
+    timeout: AI_TIMEOUT,
+  });
   return res.data;
 }
 
 export async function generateImage(
   projectId: string,
 ): Promise<GenerateImageResponse> {
-  const res = await api.post(`/projects/${projectId}/generate-image`);
+  const res = await api.post(
+    `/projects/${projectId}/generate-image`,
+    undefined,
+    { timeout: AI_TIMEOUT },
+  );
   return res.data;
 }
 
@@ -45,11 +53,17 @@ export async function applyEdit(
   projectId: string,
   instruction: string,
 ): Promise<EditDesignResponse> {
-  const res = await api.post(`/projects/${projectId}/edit`, { instruction });
+  const res = await api.post(
+    `/projects/${projectId}/edit`,
+    { instruction },
+    { timeout: AI_TIMEOUT },
+  );
   return res.data;
 }
 
 export async function undoEdit(projectId: string): Promise<UndoEditResponse> {
-  const res = await api.post(`/projects/${projectId}/undo`);
+  const res = await api.post(`/projects/${projectId}/undo`, undefined, {
+    timeout: AI_TIMEOUT,
+  });
   return res.data;
 }
