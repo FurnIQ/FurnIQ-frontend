@@ -53,6 +53,7 @@ import { AuthProvider } from "./src/store/authStore";
 import { ToastProvider } from "./src/store/toastStore";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { WorkshopSettingsProvider } from "./src/store/workshopSettingsStore";
+import LoaderOverlay from "./src/components/LoaderOverlay";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -111,6 +112,7 @@ export default function App() {
             <NavigationContainer>
               <RootNavigator />
             </NavigationContainer>
+            <LoaderOverlay />
           </WorkshopSettingsProvider>
         </AuthProvider>
       </ToastProvider>

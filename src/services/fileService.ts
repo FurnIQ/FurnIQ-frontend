@@ -119,6 +119,7 @@ export async function downloadDesignImage(
       .split("?")[0]
       .match(/\.(png|jpe?g|webp)$/i)?.[0]
       .toLowerCase() ?? ".png";
+  console.log(imageUrl);
   return downloadFile(
     imageUrl,
     `${safeName(baseName)}-design${ext}`,

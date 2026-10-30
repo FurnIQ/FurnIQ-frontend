@@ -20,7 +20,6 @@ export async function updateWorkshopHub(hub: string, city: string) {
     hub,
     city: city || undefined,
   });
-  console.log(res.data);
   return res.data;
 }
 export async function getCreditBalance(): Promise<number> {

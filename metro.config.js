@@ -9,5 +9,5 @@ config.transformer.getTransformOptions = async () => ({
     inlineRequires: true,
   },
 });
-
+config.resolver.assetExts.push("riv");
 module.exports = config;

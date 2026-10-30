@@ -13,7 +13,6 @@
 // from the cut list, and the same rotated stamp the project cards use.
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -45,6 +44,7 @@ import {
 } from "../../constants/payment";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import { withLoader } from "../../store/loaderStore";
 
 type Step = "pick" | "pay" | "done";
 
@@ -156,11 +156,13 @@ export default function TopUpSheet({ visible, onClose }: TopUpSheetProps) {
     try {
       // the backend only takes an amount, so the credit count goes in the note for Wale
       const extra = note.trim();
-      await requestTopup({
-        amountPaid: price.totalKobo / 100,
-        senderName: senderName.trim(),
-        note: extra ? `${credits} credits · ${extra}` : `${credits} credits`,
-      });
+      await withLoader(() =>
+        requestTopup({
+          amountPaid: price.totalKobo / 100,
+          senderName: senderName.trim(),
+          note: extra ? `${credits} credits · ${extra}` : `${credits} credits`,
+        }),
+      );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setStep("done");
     } catch (err) {
@@ -396,11 +398,7 @@ export default function TopUpSheet({ visible, onClose }: TopUpSheetProps) {
                     (!nameValid || busy) && styles.ctaDisabled,
                   ]}
                 >
-                  {busy ? (
-                    <ActivityIndicator color={COLORS.text.dark.primary} />
-                  ) : (
-                    <Text style={styles.ctaText}>I have transferred</Text>
-                  )}
+                  <Text style={styles.ctaText}>I have transferred</Text>
                 </Pressable>
 
                 <Pressable

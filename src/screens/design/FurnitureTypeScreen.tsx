@@ -8,10 +8,7 @@ import TypeSheet from "../../components/TypeSheet";
 import MaterialSheet from "../../components/MaterialSheet";
 import ConfirmationPopup from "../../components/ConfirmationPopup";
 import ErrorCard from "../../components/ErrorCard";
-import {
-  getFurnitureTypes,
-  FurnitureType,
-} from "../../services/furnitureTypeService";
+import { FurnitureType } from "../../services/furnitureTypeService";
 import { getErrorType } from "../../services/api";
 import { getCategoryIcon } from "../../utils/categoryIcons";
 import { useCurrentProject } from "../../store/currentProjectStore";
@@ -19,7 +16,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
-import { ActivityIndicator } from "react-native";
+import {
+  getCachedFurnitureTypes,
+  loadFurnitureTypes,
+} from "../../store/furnitureTypesCache";
+import { withLoader } from "../../store/loaderStore";
 
 type FurnitureTypeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "FurnitureType">;
@@ -31,8 +32,10 @@ export default function FurnitureTypeScreen({
   const { draft, setFurnitureType, setMaterial, resetDraft, setCategory } =
     useCurrentProject();
 
-  const [types, setTypes] = useState<FurnitureType[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [types, setTypes] = useState<FurnitureType[]>(
+    () => getCachedFurnitureTypes() ?? [],
+  );
+
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorTypeState] = useState<"network" | "server" | "ai">(
     "server",
@@ -44,18 +47,19 @@ export default function FurnitureTypeScreen({
   const [confirmVisible, setConfirmVisible] = useState(false);
 
   const loadTypes = async () => {
-    setLoading(true);
     try {
-      const data = await getFurnitureTypes();
+      const data = await withLoader(() => loadFurnitureTypes());
       setTypes(data);
       setErrorVisible(false);
     } catch (err) {
       setErrorTypeState(getErrorType(err));
       setErrorVisible(true);
-    } finally {
-      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (types.length === 0) loadTypes();
+  }, []);
 
   useEffect(() => {
     loadTypes();
@@ -110,15 +114,6 @@ export default function FurnitureTypeScreen({
     setConfirmVisible(false);
     setTypeSheetVisible(true);
   };
-
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator />
-        {/* TODO(Phase 3): swap for Rive small-loader animation */}
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>

@@ -1,5 +1,5 @@
 // components/PrimaryButton.tsx
-import { Pressable, Text, ActivityIndicator, StyleSheet } from "react-native";
+import { Pressable, Text, StyleSheet } from "react-native";
 import { scale } from "../utils/responsive";
 import { COLORS, FONTS } from "../theme";
 
@@ -22,11 +22,7 @@ export default function PrimaryButton({
       onPress={onPress}
       disabled={disabled || loading}
     >
-      {loading ? (
-        <ActivityIndicator /> // TODO(Phase LAST): swap for Rive small-loader animation
-      ) : (
-        <Text style={styles.label}>{label}</Text>
-      )}
+      <Text style={styles.label}>{label}</Text>
     </Pressable>
   );
 }

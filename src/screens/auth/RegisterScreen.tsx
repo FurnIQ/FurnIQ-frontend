@@ -18,6 +18,7 @@ import { scale } from "../../utils/responsive";
 import Svg, { Path, Circle } from "react-native-svg";
 import axios from "axios";
 import { useAuth } from "../../store/authStore";
+import { withLoader } from "../../store/loaderStore";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
@@ -40,13 +41,10 @@ export default function RegisterScreen({ navigation }: Props) {
     setIsLoading(true);
 
     try {
-      const response = await register(
-        email,
-        password,
-        fullName,
-        businessName || undefined,
+      const response = await withLoader(() =>
+        register(email, password, fullName, businessName || undefined),
       );
-      await auth.login(response.token, response.user);
+      await withLoader(() => auth.login(response.token, response.user));
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
         setError(err.response.data.message);
@@ -157,9 +155,7 @@ export default function RegisterScreen({ navigation }: Props) {
             onPress={handleRegister}
             disabled={isLoading}
           >
-            <Text style={styles.registerBtnText}>
-              {isLoading ? "Creating account..." : "Create account"}
-            </Text>
+            <Text style={styles.registerBtnText}>Create account</Text>
           </Pressable>
 
           <Pressable onPress={() => navigation.navigate("Login")}>

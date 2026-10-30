@@ -9,7 +9,6 @@
 // collects the decision and shows the busy/failed state.
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -120,13 +119,9 @@ export default function DeleteAccountSheet({
                 (!unlocked || deleting) && styles.deleteBtnDisabled,
               ]}
             >
-              {deleting ? (
-                <ActivityIndicator color={COLORS.text.dark.primary} />
-              ) : (
-                <Text style={styles.deleteText}>
-                  {failed ? "Try again" : "Delete my account"}
-                </Text>
-              )}
+              <Text style={styles.deleteText}>
+                {failed ? "Try again" : "Delete my account"}
+              </Text>
             </Pressable>
 
             <Pressable

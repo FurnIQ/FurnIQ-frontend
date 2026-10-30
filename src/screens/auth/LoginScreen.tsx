@@ -19,6 +19,7 @@ import { scale } from "../../utils/responsive";
 import Svg, { Path, Ellipse } from "react-native-svg";
 import axios from "axios";
 import { useAuth } from "../../store/authStore";
+import { withLoader } from "../../store/loaderStore";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
@@ -39,8 +40,8 @@ export default function LoginScreen({ navigation }: Props) {
     setIsLoading(true);
 
     try {
-      const response = await login(email, password);
-      await auth.login(response.token, response.user);
+      const response = await withLoader(() => login(email, password));
+      await withLoader(() => auth.login(response.token, response.user));
       // console.log(response);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -124,9 +125,7 @@ export default function LoginScreen({ navigation }: Props) {
             onPress={handleLogin}
             disabled={isLoading}
           >
-            <Text style={styles.loginBtnText}>
-              {isLoading ? "Logging in..." : "Log in"}
-            </Text>
+            <Text style={styles.loginBtnText}>Log in</Text>
           </Pressable>
 
           <Pressable onPress={() => navigation.navigate("Register")}>

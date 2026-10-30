@@ -1,13 +1,6 @@
 // screens/design/CostEstimatorScreen.tsx
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
 import ErrorCard from "../../components/ErrorCard";
@@ -39,6 +32,7 @@ import {
 } from "../../services/api";
 import { useToast } from "../../store/toastStore";
 import { useWorkshopSettings } from "../../store/workshopSettingsStore";
+import { withLoader } from "../../store/loaderStore";
 
 type CostEstimatorScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "CostEstimator">;
@@ -187,13 +181,15 @@ export default function CostEstimatorScreen({
     try {
       // 5 credits on every call. Response is { message, estimateId, estimate };
       // the server's estimate.grandTotal is the number to show from here on.
-      const { estimate } = await estimateProject(projectId, {
-        materialPrices,
-        labourCost: labour as number,
-        deliveryCost: delivery as number,
-        overheadPercent: overhead as number,
-        profitMarginPercent: profitMargin as number,
-      });
+      const { estimate } = await withLoader(() =>
+        estimateProject(projectId, {
+          materialPrices,
+          labourCost: labour as number,
+          deliveryCost: delivery as number,
+          overheadPercent: overhead as number,
+          profitMarginPercent: profitMargin as number,
+        }),
+      );
 
       if (user?.id) {
         void saveLastEstimate(user.id, {
@@ -328,11 +324,7 @@ export default function CostEstimatorScreen({
             pressed && styles.generateBtnPressed,
           ]}
         >
-          {submitting ? (
-            <ActivityIndicator color={COLORS.text.dark.primary} />
-          ) : (
-            <Text style={styles.generateBtnText}>Generate quote</Text>
-          )}
+          <Text style={styles.generateBtnText}>Generate quote</Text>
         </Pressable>
       </View>
 

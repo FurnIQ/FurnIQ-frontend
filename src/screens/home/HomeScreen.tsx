@@ -27,12 +27,16 @@ import { getErrorType } from "../../services/api";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import Svg, { Path } from "react-native-svg";
-import { ActivityIndicator } from "react-native";
 import { useToast } from "../../store/toastStore";
 import * as Haptics from "expo-haptics";
 import { CardFrame } from "../../components/ProjectActionsMenu";
 import ProjectActionsMenu from "../../components/ProjectActionsMenu";
 import ConfirmDeleteSheet from "../../components/ConfirmDeleteSheet";
+
+import { takePrefetchedProjects } from "../../store/prefetchStore";
+import { prefetchFurnitureTypes } from "../../store/furnitureTypesCache";
+
+import { withLoader } from "../../store/loaderStore";
 
 type HomeScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Home">;
@@ -59,8 +63,6 @@ function getGreeting() {
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { user } = useAuth();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorType, setErrorType] = useState<"network" | "server" | "ai">(
     "server",
@@ -81,6 +83,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [deleteError, setDeleteError] = useState<"network" | "server" | null>(
     null,
   );
+
+  const [initial] = useState(() => takePrefetchedProjects());
+  const [projects, setProjects] = useState<Project[]>(initial ?? []);
+  const [loading, setLoading] = useState(initial === null);
 
   const cardProps = (p: Project) => ({
     id: p.projectNumber,
@@ -109,7 +115,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteProject(deleteTarget.id);
+      await withLoader(() => deleteProject(deleteTarget.id));
       setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id));
       clearDesign();
       setDeleteTarget(null);
@@ -121,54 +127,17 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     }
   };
 
-  // useEffect(() => {
-  //   setProjects([
-  //     {
-  //       id: "001",
-  //       name: "Kitchen cabinet redesign.",
-  //       clientName: "Ajayi Residence",
-  //       status: "in_progress",
-  //       furnitureType: "Kitchen",
-  //       material: "Plywood",
-  //       createdAt: "2026-01-08T00:00:00.000Z",
-  //     },
-  //     {
-  //       id: "002",
-  //       name: "Fitted master wardrobe.",
-  //       clientName: "D. Malik",
-  //       status: "quoted",
-  //       furnitureType: "Wardrobe",
-  //       material: "Mdf",
-  //       createdAt: "2026-06-02T00:00:00.000Z",
-  //     },
-  //     {
-  //       id: "002",
-  //       name: "Fitted master wardrobe.",
-  //       clientName: "D. Malik",
-  //       status: "confirmed",
-  //       furnitureType: "Wardrobe",
-  //       material: "Mdf",
-  //       createdAt: "2026-06-02T00:00:00.000Z",
-  //     },
-  //     {
-  //       id: "002",
-  //       name: "Fitted master wardrobe.",
-  //       clientName: "D. Malik",
-  //       status: "confirmed",
-  //       furnitureType: "Wardrobe",
-  //       material: "Mdf",
-  //       createdAt: "2026-06-02T00:00:00.000Z",
-  //     },
-  //   ]);
-  //   setLoading(false);
-  // }, []);
   const handleOpenProject = async (project: Project) => {
     if (openingId) return;
     lastTapRef.current = project;
     setOpeningId(project.id);
 
     try {
-      const full = await getProject(project.id);
+      const { full, breakdown } = await withLoader(async () => {
+        const f = await getProject(project.id);
+        const b = f.status === "confirmed" ? await getMaterials(f.id) : null;
+        return { full: f, breakdown: b };
+      });
       const design =
         full.designs.find((d) => d.id === full.confirmedDesignId) ??
         [...full.designs].sort((a, b) =>
@@ -206,7 +175,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         return;
       }
 
-      const breakdown = await getMaterials(full.id);
       if (breakdown) {
         navigation.navigate("MaterialBreakdown", {
           projectId: full.id,
@@ -227,8 +195,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     try {
-      const data = await getProjects();
-      // console.log(data[0]); //rem
+      const data = isRefresh
+        ? await getProjects()
+        : await withLoader(() => getProjects());
       setProjects(data);
       setErrorVisible(false);
     } catch (err) {
@@ -241,8 +210,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   }, []);
 
   useEffect(() => {
-    loadProjects();
-  }, [loadProjects]);
+    if (initial === null) loadProjects();
+  }, [initial, loadProjects]);
+  useEffect(() => {
+    prefetchFurnitureTypes();
+  }, []);
 
   const handleStartProject = () => {
     navigation.navigate("NewProject");
@@ -254,19 +226,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     (p) => p.status === "confirmed",
   ).length;
   const quotedCount = projects.filter((p) => p.status === "quoted").length;
-
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        {/* <Rive
-          url="https://raw.githubusercontent.com/inaya-u/metricConverter/cba6b38e4ac38d2503f153f3b01c6e781b64959a/untitled.riv"
-          autoplay
-          style={{ width: 200, height: 200 }}
-        /> */}
-        <ActivityIndicator />
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -286,14 +245,16 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           {getGreeting()}, {getDisplayName(user)}.
         </Text>
         <Text style={styles.subline}>
-          {projects.length === 0
-            ? "0 projects."
-            : `${activeCount} active · ${confirmedCount} confirmed · ${quotedCount} quoted`}
+          {loading
+            ? " "
+            : projects.length === 0
+              ? "0 projects."
+              : `${activeCount} active · ${confirmedCount} confirmed · ${quotedCount} quoted`}
         </Text>
       </View>
 
       <View style={styles.projectsContainer}>
-        {projects.length === 0 ? (
+        {loading ? null : projects.length === 0 ? (
           <EmptyProjectsState onStartProject={handleStartProject} />
         ) : (
           <FlatList
@@ -303,7 +264,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={() => loadProjects(true)}
-                // tintColor (iOS) / colors (Android) — yours
+                tintColor={COLORS.brand.primaryAccent[500]}
+                colors={[COLORS.brand.primaryAccent[500]]}
               />
             }
             ItemSeparatorComponent={() => (
@@ -322,7 +284,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
                 date={item.createdAt}
                 onPress={() => handleOpenProject(item)}
                 disabled={openingId !== null}
-                loading={openingId === item.id}
                 onLongPress={(frame) => handleLongPress(item, frame)}
               />
             )}

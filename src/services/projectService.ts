@@ -13,10 +13,10 @@ export async function getProject(id: string): Promise<Project> {
 }
 
 export type CreateProjectPayload = {
-  clientName: string;
-  projectName: string;
-  furnitureType: string;
-  material: string;
+  clientName: string | null;
+  projectName: string | null;
+  furnitureType: string | null;
+  material: string | null;
   roomWidth: number;
   roomHeight: number;
   roomDepth: number;

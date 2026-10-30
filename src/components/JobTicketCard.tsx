@@ -20,7 +20,6 @@ type JobTicketCardProps = {
   date: string;
   onPress?: () => void;
   disabled?: boolean;
-  loading?: boolean;
   onLongPress?: (frame: {
     x: number;
     y: number;
@@ -46,7 +45,6 @@ export default function JobTicketCard({
   date,
   onPress,
   disabled,
-  loading,
   onLongPress,
 }: JobTicketCardProps) {
   const statusStyle = STATUS_CONFIG[status] ?? STATUS_CONFIG.quoted;
@@ -67,7 +65,6 @@ export default function JobTicketCard({
         delayLongPress={350}
         disabled={disabled}
       >
-        {/* TODO(Phase 3): when `loading`, affect on the card */}
         <View style={styles.topWrapper}>
           <View style={styles.topRow}>
             <Text style={styles.id}>#{id}</Text>

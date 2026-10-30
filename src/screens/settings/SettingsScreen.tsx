@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   Alert,
   StyleSheet,
 } from "react-native";
@@ -33,6 +32,7 @@ import TopUpSheet from "../../components/credits/TopupSheet";
 import { deleteAccount } from "../../services/userService";
 import { clearLocalUserData } from "../../utils/clearUserData";
 import DeleteAccountSheet from "../../components/DeleteAccountSheet";
+import { withLoader } from "../../store/loaderStore";
 
 type SettingsScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Settings">;
@@ -113,7 +113,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         fullName: fullName.trim(),
         businessName: businessName.trim(),
       };
-      await updateProfile(next);
+      await withLoader(() => updateProfile(next));
       updateUser(next);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setOpenKey(null);
@@ -133,7 +133,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
     setDeletingAccount(true);
     setDeleteError(null);
     try {
-      await deleteAccount();
+      await withLoader(() => deleteAccount());
       if (user?.id) await clearLocalUserData(user.id);
       await logout(); // the auth navigator then lands on the landing screen
     } catch (err) {
@@ -260,11 +260,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
                     !canSaveIdentity && styles.saveBtnDisabled,
                   ]}
                 >
-                  {savingIdentity ? (
-                    <ActivityIndicator color={COLORS.text.dark.primary} />
-                  ) : (
-                    <Text style={styles.saveText}>Save changes</Text>
-                  )}
+                  <Text style={styles.saveText}>Save changes</Text>
                 </Pressable>
               )}
             </SettingsRow>

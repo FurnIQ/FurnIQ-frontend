@@ -19,6 +19,7 @@ import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
 import { useToast } from "../../store/toastStore";
+import { withLoader } from "../../store/loaderStore";
 
 type ConfirmDesignScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "ConfirmDesign">;
@@ -56,7 +57,7 @@ export default function ConfirmDesignScreen({
     setErrorType(null);
     setConfirming(true);
     try {
-      const { breakdown } = await confirmDesign(projectId);
+      const { breakdown } = await withLoader(() => confirmDesign(projectId));
       show("designConfirmed");
       navigation.reset({
         index: 1,

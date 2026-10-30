@@ -1,12 +1,6 @@
 // screens/design/DeliverablesScreen.tsx
 import React, { useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import * as Haptics from "expo-haptics";
 import type { File } from "expo-file-system";
 import BackHeader from "../../components/BackHeader";
@@ -36,6 +30,7 @@ import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import { DownloadIcon } from "../../components/deliverables/icons";
 import { downloadAllZip } from "../../services/fileService";
+import { withLoader } from "../../store/loaderStore";
 
 type DeliverablesScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Deliverables">;
@@ -138,7 +133,7 @@ export default function DeliverablesScreen({
     setSharingKey(row.key);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      const file = await row.fetch("cache");
+      const file = await withLoader(() => row.fetch("cache"));
       await shareFile(file);
     } catch {
       setShareFailed(true);
@@ -175,17 +170,10 @@ export default function DeliverablesScreen({
             anyBusy && dl.busyKey !== "all" && styles.allFilesBtnDisabled,
           ]}
         >
-          {dl.busyKey === "all" ? (
-            <ActivityIndicator size="small" color={COLORS.neutrals[500]} />
-          ) : (
-            <>
-              <DownloadIcon
-                size={scale(18)}
-                color={COLORS.text.light.primary}
-              />
-              <Text style={styles.allFilesText}>All files</Text>
-            </>
-          )}
+          <>
+            <DownloadIcon size={scale(18)} color={COLORS.text.light.primary} />
+            <Text style={styles.allFilesText}>All files</Text>
+          </>
         </Pressable>
       </View>
 

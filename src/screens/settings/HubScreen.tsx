@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
 } from "react-native";
 import * as Haptics from "expo-haptics";
@@ -22,6 +21,7 @@ import { getErrorType } from "../../services/api";
 import { matchState, suggestStates } from "../../constants/nigerianStates";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+import { withLoader } from "../../store/loaderStore";
 
 type HubScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "Hub">;
@@ -68,8 +68,10 @@ export default function HubScreen({ navigation }: HubScreenProps) {
     const city = cityText.trim();
     try {
       // backend first (it is the source of truth), then the local copy the estimator reads
-      await updateWorkshopHub(matchedState, city);
-      await update({ state: matchedState, city: city || null });
+      await withLoader(async () => {
+        await updateWorkshopHub(matchedState, city);
+        await update({ state: matchedState, city: city || null });
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       goHome();
     } catch (err) {
@@ -197,11 +199,7 @@ export default function HubScreen({ navigation }: HubScreenProps) {
         accessibilityState={{ disabled: !canSubmit, busy: submitting }}
         style={[styles.button, !canSubmit && styles.buttonDisabled]}
       >
-        {submitting ? (
-          <ActivityIndicator color={COLORS.text.dark.primary} />
-        ) : (
-          <Text style={styles.buttonText}>Set my hub</Text>
-        )}
+        <Text style={styles.buttonText}>Set my hub</Text>
       </Pressable>
 
       <ErrorCard

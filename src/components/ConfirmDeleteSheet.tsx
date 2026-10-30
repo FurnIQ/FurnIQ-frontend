@@ -10,14 +10,7 @@
 //  - the delete button shows a spinner and locks while deleting
 //  - if the delete fails the sheet stays open with an inline message and the same button retries
 import React from "react";
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { COLORS, FONTS } from "../theme";
 import { scale } from "../utils/responsive";
 
@@ -80,13 +73,9 @@ export default function ConfirmDeleteSheet({
               accessibilityRole="button"
               style={[styles.deleteBtn, deleting && styles.deleteBtnDisabled]}
             >
-              {deleting ? (
-                <ActivityIndicator color={COLORS.text.dark.primary} />
-              ) : (
-                <Text style={styles.deleteText}>
-                  {failed ? "Try again" : "Delete project"}
-                </Text>
-              )}
+              <Text style={styles.deleteText}>
+                {failed ? "Try again" : "Delete project"}
+              </Text>
             </Pressable>
 
             <Pressable

@@ -1,22 +1,12 @@
 // screens/design/SpaceInputScreen.tsx
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import BackHeader from "../../components/BackHeader";
 import RulerDivider from "../../components/RulerDivider";
 import DimensionStepper from "../../components/DimensionStepper";
 import PrimaryButton from "../../components/PrimaryButton";
 import ErrorCard from "../../components/ErrorCard";
-import {
-  getFurnitureTypes,
-  FurnitureType,
-} from "../../services/furnitureTypeService";
+import { FurnitureType } from "../../services/furnitureTypeService";
 import { createProject } from "../../services/projectService";
 import { getErrorType } from "../../services/api";
 import { useCurrentProject } from "../../store/currentProjectStore";
@@ -25,6 +15,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
+
+import { withLoader } from "../../store/loaderStore";
+
+import {
+  getCachedFurnitureTypes,
+  loadFurnitureTypes,
+} from "../../store/furnitureTypesCache";
 
 type SpaceInputScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "SpaceInput">;
@@ -38,8 +35,10 @@ export default function SpaceInputScreen({
 }: SpaceInputScreenProps) {
   const { draft, resetDraft } = useCurrentProject();
 
-  const [types, setTypes] = useState<FurnitureType[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [types, setTypes] = useState<FurnitureType[]>(
+    () => getCachedFurnitureTypes() ?? [],
+  );
+
   const [submitting, setSubmitting] = useState(false);
 
   const [errorVisible, setErrorVisible] = useState(false);
@@ -60,19 +59,19 @@ export default function SpaceInputScreen({
   const hasAnyFieldError = depthError || widthError || heightError;
 
   const loadTypes = async () => {
-    setLoading(true);
     try {
-      const data = await getFurnitureTypes();
+      const data = await withLoader(() => loadFurnitureTypes());
       setTypes(data);
       setErrorVisible(false);
     } catch (err) {
       setErrorTypeState(getErrorType(err));
-      setLastFailedAction("loadTypes");
       setErrorVisible(true);
-    } finally {
-      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (types.length === 0) loadTypes();
+  }, []);
 
   useEffect(() => {
     loadTypes();
@@ -108,15 +107,17 @@ export default function SpaceInputScreen({
 
     setSubmitting(true);
     try {
-      const project = await createProject({
-        clientName: draft.clientName,
-        projectName: draft.name,
-        furnitureType: draft.furnitureType,
-        material: draft.material,
-        roomWidth: widthCm,
-        roomHeight: heightCm,
-        roomDepth: depthCm,
-      });
+      const project = await withLoader(() =>
+        createProject({
+          clientName: draft.clientName,
+          projectName: draft.name,
+          furnitureType: draft.furnitureType,
+          material: draft.material,
+          roomWidth: widthCm,
+          roomHeight: heightCm,
+          roomDepth: depthCm,
+        }),
+      );
       navigation.navigate("GenerationLoading", { projectId: project.id });
     } catch (err) {
       setErrorTypeState(getErrorType(err));
@@ -132,15 +133,6 @@ export default function SpaceInputScreen({
     if (lastFailedAction === "loadTypes") loadTypes();
     if (lastFailedAction === "createProject") handleGenerateDesign();
   };
-
-  if (loading) {
-    return (
-      <View style={[styles.container, styles.loadingContainer]}>
-        <ActivityIndicator color={COLORS.brand.primaryAccent[500]} />
-        {/* TODO(Phase 3): swap for Rive small-loader animation */}
-      </View>
-    );
-  }
 
   return (
     <ScrollView

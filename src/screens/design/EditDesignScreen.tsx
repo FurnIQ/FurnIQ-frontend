@@ -3,14 +3,9 @@ import React, { useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   Pressable,
   Image,
   StyleSheet,
-  TouchableWithoutFeedback,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
 } from "react-native";
 import BackHeader from "../../components/BackHeader";
@@ -32,9 +27,9 @@ import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 import Svg, { Path } from "react-native-svg";
-import { ActivityIndicator } from "react-native";
 import { useToast } from "../../store/toastStore";
 import { CREDIT_COSTS } from "../../constants/credits";
+import { withLoader } from "../../store/loaderStore";
 
 type EditDesignScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, "EditDesign">;
@@ -77,7 +72,7 @@ export default function EditDesignScreen({
     setApplying(true);
     setNothingToUndo(false);
     try {
-      const result = await applyEdit(projectId, instruction);
+      const result = await withLoader(() => applyEdit(projectId, instruction));
 
       setDesign(
         { ...design, imageUrl: result.imageUrl },
@@ -110,7 +105,7 @@ export default function EditDesignScreen({
     setUndoing(true);
     setNothingToUndo(false);
     try {
-      const result = await undoEdit(projectId);
+      const result = await withLoader(() => undoEdit(projectId));
       setDesign(
         { ...design, imageUrl: result.imageUrl },
         clientName ?? "",
@@ -156,19 +151,15 @@ export default function EditDesignScreen({
           onPress={handleUndo}
           disabled={undoing}
         >
-          {undoing ? (
-            <ActivityIndicator size="small" color={COLORS.neutrals[500]} />
-          ) : (
-            <>
-              <Svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <Path
-                  d="M10.4167 6.66659C8.20841 6.66659 6.20841 7.49159 4.66675 8.83325L1.66675 5.83325V13.3333H9.16675L6.15008 10.3166C7.30841 9.34992 8.78341 8.74992 10.4167 8.74992C13.3667 8.74992 15.8751 10.6749 16.7501 13.3333L18.7251 12.6833C17.5667 9.19159 14.2917 6.66659 10.4167 6.66659Z"
-                  fill={COLORS.neutrals[500]}
-                />
-              </Svg>
-              <Text style={styles.undoText}>Undo</Text>
-            </>
-          )}
+          <>
+            <Svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <Path
+                d="M10.4167 6.66659C8.20841 6.66659 6.20841 7.49159 4.66675 8.83325L1.66675 5.83325V13.3333H9.16675L6.15008 10.3166C7.30841 9.34992 8.78341 8.74992 10.4167 8.74992C13.3667 8.74992 15.8751 10.6749 16.7501 13.3333L18.7251 12.6833C17.5667 9.19159 14.2917 6.66659 10.4167 6.66659Z"
+                fill={COLORS.neutrals[500]}
+              />
+            </Svg>
+            <Text style={styles.undoText}>Undo</Text>
+          </>
         </Pressable>
       </View>
       <RulerDivider />
@@ -218,11 +209,7 @@ export default function EditDesignScreen({
               onPress={handleApply}
               disabled={!instruction.trim() || applying}
             >
-              {applying ? (
-                <ActivityIndicator color={COLORS.text.dark.primary} />
-              ) : (
-                <Text style={styles.applyText}>Apply</Text>
-              )}
+              <Text style={styles.applyText}>Apply</Text>
             </Pressable>
           </View>
         </View>
