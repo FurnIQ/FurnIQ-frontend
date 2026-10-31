@@ -16,6 +16,8 @@ import { MainStackParamList } from "../../navigation/MainNavigator";
 import { scale } from "../../utils/responsive";
 import { COLORS, FONTS } from "../../theme";
 
+import SpaceCube from "../../components/SpaceCube";
+
 import { withLoader } from "../../store/loaderStore";
 
 import {
@@ -57,6 +59,8 @@ export default function SpaceInputScreen({
   const [widthError, setWidthError] = useState(false);
   const [heightError, setHeightError] = useState(false);
   const hasAnyFieldError = depthError || widthError || heightError;
+
+  const [rotating, setRotating] = useState(false);
 
   const loadTypes = async () => {
     try {
@@ -142,6 +146,7 @@ export default function SpaceInputScreen({
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets
       showsVerticalScrollIndicator={false}
+      scrollEnabled={!rotating}
     >
       <BackHeader label="Furniture type" onPress={() => navigation.goBack()} />
       <RulerDivider />
@@ -192,9 +197,16 @@ export default function SpaceInputScreen({
         </View>
       </View>
 
-      {/* 3D wireframe cube visual — placeholder until Phase 3's real build */}
       <View style={styles.cubePlaceholder}>
-        <Text style={styles.cubePlaceholderText}>3D preview coming soon</Text>
+        <SpaceCube
+          widthCm={widthCm}
+          heightCm={heightCm}
+          depthCm={depthCm}
+          maxWidthCm={selectedType?.maxWidth}
+          maxHeightCm={selectedType?.maxHeight}
+          maxDepthCm={selectedType?.maxDepth}
+          onDragChange={setRotating}
+        />
       </View>
 
       <View style={styles.dimensionsCard}>
