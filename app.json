@@ -16,7 +16,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#FAF7F4"
       },
       "package": "com.furniq01.furniq"
     },
@@ -30,17 +30,14 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#FAF7F4",
           "imageWidth": 200
         }
       ],
       [
         "expo-build-properties",
         {
-          "android": {
-            //remove later
-            "buildArchs": ["x86_64"]
-          }
+          "android": {}
         }
       ],
       "expo-sharing"
