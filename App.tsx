@@ -55,6 +55,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { WorkshopSettingsProvider } from "./src/store/workshopSettingsStore";
 import LoaderOverlay from "./src/components/LoaderOverlay";
 
+import { useTrialGate } from "./src/hooks/useTrialGate";
+import TrialExpiredScreen from "./src/screens/TrialExpiredScreen";
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     Inter_100Thin,
@@ -100,9 +103,10 @@ export default function App() {
     Poppins_700Bold,
   });
 
-  if (!fontsLoaded) {
-    return <SplashScreen />;
-  }
+  const trial = useTrialGate();
+
+  if (!fontsLoaded || trial === "checking") return <SplashScreen />;
+  if (trial === "expired") return <TrialExpiredScreen />;
 
   return (
     <SafeAreaProvider>
